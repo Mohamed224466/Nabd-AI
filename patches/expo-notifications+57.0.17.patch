@@ -1,0 +1,1889 @@
+diff --git a/node_modules/expo-notifications/.eslintrc.js b/node_modules/expo-notifications/.eslintrc.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/CHANGELOG.md b/node_modules/expo-notifications/CHANGELOG.md
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/LICENSE b/node_modules/expo-notifications/LICENSE
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/README.md b/node_modules/expo-notifications/README.md
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/build.gradle b/node_modules/expo-notifications/android/build.gradle
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/proguard-rules.pro b/node_modules/expo-notifications/android/proguard-rules.pro
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/AndroidManifest.xml b/node_modules/expo-notifications/android/src/main/AndroidManifest.xml
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/Exceptions.kt b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/Exceptions.kt
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/NotificationsPackage.kt b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/NotificationsPackage.kt
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/Utils.kt b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/Utils.kt
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/badge/BadgeHelper.kt b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/badge/BadgeHelper.kt
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/badge/BadgeModule.kt b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/badge/BadgeModule.kt
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/ArgumentsNotificationContentBuilder.java b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/ArgumentsNotificationContentBuilder.java
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/NotificationManager.kt b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/NotificationManager.kt
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/NotificationSerializer.java b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/NotificationSerializer.java
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/RemoteMessageSerializer.java b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/RemoteMessageSerializer.java
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/SoundResolver.kt b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/SoundResolver.kt
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/background/BackgroundRemoteNotificationTaskConsumer.kt b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/background/BackgroundRemoteNotificationTaskConsumer.kt
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/background/ExpoBackgroundNotificationTasksModule.kt b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/background/ExpoBackgroundNotificationTasksModule.kt
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/categories/ExpoNotificationCategoriesModule.kt b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/categories/ExpoNotificationCategoriesModule.kt
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/categories/serializers/ExpoNotificationsCategoriesSerializer.java b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/categories/serializers/ExpoNotificationsCategoriesSerializer.java
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/categories/serializers/NotificationsCategoriesSerializer.kt b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/categories/serializers/NotificationsCategoriesSerializer.kt
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/channels/AndroidXNotificationsChannelsProvider.kt b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/channels/AndroidXNotificationsChannelsProvider.kt
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/channels/InvalidVibrationPatternException.kt b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/channels/InvalidVibrationPatternException.kt
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/channels/NotificationChannelGroupManagerModule.kt b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/channels/NotificationChannelGroupManagerModule.kt
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/channels/NotificationChannelManagerModule.kt b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/channels/NotificationChannelManagerModule.kt
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/channels/NotificationsChannelProviderAccessor.kt b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/channels/NotificationsChannelProviderAccessor.kt
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/channels/NotificationsChannelsProvider.kt b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/channels/NotificationsChannelsProvider.kt
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/channels/managers/AndroidXNotificationsChannelGroupManager.java b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/channels/managers/AndroidXNotificationsChannelGroupManager.java
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/channels/managers/AndroidXNotificationsChannelManager.java b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/channels/managers/AndroidXNotificationsChannelManager.java
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/channels/managers/NotificationsChannelGroupManager.java b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/channels/managers/NotificationsChannelGroupManager.java
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/channels/managers/NotificationsChannelManager.java b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/channels/managers/NotificationsChannelManager.java
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/channels/serializers/ExpoNotificationsChannelGroupSerializer.java b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/channels/serializers/ExpoNotificationsChannelGroupSerializer.java
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/channels/serializers/ExpoNotificationsChannelSerializer.java b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/channels/serializers/ExpoNotificationsChannelSerializer.java
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/channels/serializers/NotificationsChannelGroupSerializer.kt b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/channels/serializers/NotificationsChannelGroupSerializer.kt
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/channels/serializers/NotificationsChannelSerializer.kt b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/channels/serializers/NotificationsChannelSerializer.kt
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/debug/DebugLogging.kt b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/debug/DebugLogging.kt
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/emitting/NotificationsEmitter.kt b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/emitting/NotificationsEmitter.kt
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/enums/AudioContentType.java b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/enums/AudioContentType.java
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/enums/AudioUsage.java b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/enums/AudioUsage.java
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/enums/NotificationImportance.java b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/enums/NotificationImportance.java
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/enums/NotificationPriority.java b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/enums/NotificationPriority.java
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/enums/NotificationVisibility.java b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/enums/NotificationVisibility.java
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/handling/NotificationsHandler.kt b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/handling/NotificationsHandler.kt
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/handling/SingleNotificationHandlerTask.java b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/handling/SingleNotificationHandlerTask.java
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/interfaces/INotificationContent.kt b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/interfaces/INotificationContent.kt
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/interfaces/NotificationBuilder.kt b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/interfaces/NotificationBuilder.kt
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/interfaces/NotificationListener.kt b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/interfaces/NotificationListener.kt
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/interfaces/NotificationTrigger.kt b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/interfaces/NotificationTrigger.kt
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/interfaces/SchedulableNotificationTrigger.kt b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/interfaces/SchedulableNotificationTrigger.kt
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/model/Notification.java b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/model/Notification.java
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/model/NotificationAction.java b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/model/NotificationAction.java
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/model/NotificationBehaviorRecord.kt b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/model/NotificationBehaviorRecord.kt
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/model/NotificationCategory.java b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/model/NotificationCategory.java
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/model/NotificationContent.java b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/model/NotificationContent.java
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/model/NotificationData.kt b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/model/NotificationData.kt
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/model/NotificationRequest.java b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/model/NotificationRequest.java
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/model/NotificationResponse.java b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/model/NotificationResponse.java
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/model/RemoteNotificationContent.kt b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/model/RemoteNotificationContent.kt
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/model/TextInputNotificationAction.java b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/model/TextInputNotificationAction.java
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/model/TextInputNotificationResponse.java b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/model/TextInputNotificationResponse.java
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/model/triggers/FirebaseNotificationTrigger.kt b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/model/triggers/FirebaseNotificationTrigger.kt
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/presentation/ExpoNotificationPresentationModule.kt b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/presentation/ExpoNotificationPresentationModule.kt
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/presentation/builders/BaseNotificationBuilder.kt b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/presentation/builders/BaseNotificationBuilder.kt
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/presentation/builders/DownloadImage.kt b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/presentation/builders/DownloadImage.kt
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/presentation/builders/ExpoNotificationBuilder.kt b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/presentation/builders/ExpoNotificationBuilder.kt
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/scheduling/NotificationScheduler.kt b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/scheduling/NotificationScheduler.kt
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/triggers/NotificationTriggers.kt b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/triggers/NotificationTriggers.kt
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/permissions/NotificationPermissionsModule.kt b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/permissions/NotificationPermissionsModule.kt
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/serverregistration/InstallationId.java b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/serverregistration/InstallationId.java
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/serverregistration/RegistrationInfo.kt b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/serverregistration/RegistrationInfo.kt
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/serverregistration/ServerRegistrationModule.kt b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/serverregistration/ServerRegistrationModule.kt
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/service/ExpoFirebaseMessagingService.kt b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/service/ExpoFirebaseMessagingService.kt
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/service/NotificationForwarderActivity.kt b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/service/NotificationForwarderActivity.kt
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/service/NotificationsService.kt b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/service/NotificationsService.kt
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/service/delegates/Base64Serialization.kt b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/service/delegates/Base64Serialization.kt
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/service/delegates/ExpoCategoriesDelegate.kt b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/service/delegates/ExpoCategoriesDelegate.kt
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/service/delegates/ExpoHandlingDelegate.kt b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/service/delegates/ExpoHandlingDelegate.kt
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/service/delegates/ExpoNotificationLifecycleListener.kt b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/service/delegates/ExpoNotificationLifecycleListener.kt
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/service/delegates/ExpoPresentationDelegate.kt b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/service/delegates/ExpoPresentationDelegate.kt
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/service/delegates/ExpoSchedulingDelegate.kt b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/service/delegates/ExpoSchedulingDelegate.kt
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/service/delegates/FirebaseMessagingDelegate.kt b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/service/delegates/FirebaseMessagingDelegate.kt
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/service/delegates/SharedPreferencesNotificationCategoriesStore.kt b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/service/delegates/SharedPreferencesNotificationCategoriesStore.kt
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/service/delegates/SharedPreferencesNotificationsStore.kt b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/service/delegates/SharedPreferencesNotificationsStore.kt
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/service/interfaces/CategoriesDelegate.kt b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/service/interfaces/CategoriesDelegate.kt
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/service/interfaces/FirebaseMessagingDelegate.kt b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/service/interfaces/FirebaseMessagingDelegate.kt
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/service/interfaces/HandlingDelegate.kt b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/service/interfaces/HandlingDelegate.kt
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/service/interfaces/PresentationDelegate.kt b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/service/interfaces/PresentationDelegate.kt
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/service/interfaces/SchedulingDelegate.kt b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/service/interfaces/SchedulingDelegate.kt
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/tokens/PushTokenModule.kt b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/tokens/PushTokenModule.kt
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/tokens/interfaces/FirebaseTokenListener.kt b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/tokens/interfaces/FirebaseTokenListener.kt
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/topics/TopicSubscriptionModule.kt b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/topics/TopicSubscriptionModule.kt
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/android/src/main/res/values/strings.xml b/node_modules/expo-notifications/android/src/main/res/values/strings.xml
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/app.plugin.js b/node_modules/expo-notifications/app.plugin.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/BackgroundNotificationTasksModule.d.ts b/node_modules/expo-notifications/build/BackgroundNotificationTasksModule.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/BackgroundNotificationTasksModule.d.ts.map b/node_modules/expo-notifications/build/BackgroundNotificationTasksModule.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/BackgroundNotificationTasksModule.js b/node_modules/expo-notifications/build/BackgroundNotificationTasksModule.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/BackgroundNotificationTasksModule.js.map b/node_modules/expo-notifications/build/BackgroundNotificationTasksModule.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/BackgroundNotificationTasksModule.native.d.ts b/node_modules/expo-notifications/build/BackgroundNotificationTasksModule.native.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/BackgroundNotificationTasksModule.native.d.ts.map b/node_modules/expo-notifications/build/BackgroundNotificationTasksModule.native.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/BackgroundNotificationTasksModule.native.js b/node_modules/expo-notifications/build/BackgroundNotificationTasksModule.native.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/BackgroundNotificationTasksModule.native.js.map b/node_modules/expo-notifications/build/BackgroundNotificationTasksModule.native.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/BackgroundNotificationTasksModule.types.d.ts b/node_modules/expo-notifications/build/BackgroundNotificationTasksModule.types.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/BackgroundNotificationTasksModule.types.d.ts.map b/node_modules/expo-notifications/build/BackgroundNotificationTasksModule.types.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/BackgroundNotificationTasksModule.types.js b/node_modules/expo-notifications/build/BackgroundNotificationTasksModule.types.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/BackgroundNotificationTasksModule.types.js.map b/node_modules/expo-notifications/build/BackgroundNotificationTasksModule.types.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/BadgeModule.d.ts b/node_modules/expo-notifications/build/BadgeModule.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/BadgeModule.d.ts.map b/node_modules/expo-notifications/build/BadgeModule.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/BadgeModule.js b/node_modules/expo-notifications/build/BadgeModule.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/BadgeModule.js.map b/node_modules/expo-notifications/build/BadgeModule.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/BadgeModule.native.d.ts b/node_modules/expo-notifications/build/BadgeModule.native.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/BadgeModule.native.d.ts.map b/node_modules/expo-notifications/build/BadgeModule.native.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/BadgeModule.native.js b/node_modules/expo-notifications/build/BadgeModule.native.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/BadgeModule.native.js.map b/node_modules/expo-notifications/build/BadgeModule.native.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/BadgeModule.types.d.ts b/node_modules/expo-notifications/build/BadgeModule.types.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/BadgeModule.types.d.ts.map b/node_modules/expo-notifications/build/BadgeModule.types.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/BadgeModule.types.js b/node_modules/expo-notifications/build/BadgeModule.types.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/BadgeModule.types.js.map b/node_modules/expo-notifications/build/BadgeModule.types.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/BadgeModule.web.d.ts b/node_modules/expo-notifications/build/BadgeModule.web.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/BadgeModule.web.d.ts.map b/node_modules/expo-notifications/build/BadgeModule.web.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/BadgeModule.web.js b/node_modules/expo-notifications/build/BadgeModule.web.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/BadgeModule.web.js.map b/node_modules/expo-notifications/build/BadgeModule.web.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/DevicePushTokenAutoRegistration.fx.d.ts b/node_modules/expo-notifications/build/DevicePushTokenAutoRegistration.fx.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/DevicePushTokenAutoRegistration.fx.d.ts.map b/node_modules/expo-notifications/build/DevicePushTokenAutoRegistration.fx.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/DevicePushTokenAutoRegistration.fx.js b/node_modules/expo-notifications/build/DevicePushTokenAutoRegistration.fx.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/DevicePushTokenAutoRegistration.fx.js.map b/node_modules/expo-notifications/build/DevicePushTokenAutoRegistration.fx.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationCategoriesModule.d.ts b/node_modules/expo-notifications/build/NotificationCategoriesModule.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationCategoriesModule.d.ts.map b/node_modules/expo-notifications/build/NotificationCategoriesModule.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationCategoriesModule.js b/node_modules/expo-notifications/build/NotificationCategoriesModule.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationCategoriesModule.js.map b/node_modules/expo-notifications/build/NotificationCategoriesModule.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationCategoriesModule.native.d.ts b/node_modules/expo-notifications/build/NotificationCategoriesModule.native.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationCategoriesModule.native.d.ts.map b/node_modules/expo-notifications/build/NotificationCategoriesModule.native.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationCategoriesModule.native.js b/node_modules/expo-notifications/build/NotificationCategoriesModule.native.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationCategoriesModule.native.js.map b/node_modules/expo-notifications/build/NotificationCategoriesModule.native.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationCategoriesModule.types.d.ts b/node_modules/expo-notifications/build/NotificationCategoriesModule.types.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationCategoriesModule.types.d.ts.map b/node_modules/expo-notifications/build/NotificationCategoriesModule.types.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationCategoriesModule.types.js b/node_modules/expo-notifications/build/NotificationCategoriesModule.types.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationCategoriesModule.types.js.map b/node_modules/expo-notifications/build/NotificationCategoriesModule.types.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationChannelGroupManager.d.ts b/node_modules/expo-notifications/build/NotificationChannelGroupManager.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationChannelGroupManager.d.ts.map b/node_modules/expo-notifications/build/NotificationChannelGroupManager.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationChannelGroupManager.js b/node_modules/expo-notifications/build/NotificationChannelGroupManager.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationChannelGroupManager.js.map b/node_modules/expo-notifications/build/NotificationChannelGroupManager.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationChannelGroupManager.native.d.ts b/node_modules/expo-notifications/build/NotificationChannelGroupManager.native.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationChannelGroupManager.native.d.ts.map b/node_modules/expo-notifications/build/NotificationChannelGroupManager.native.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationChannelGroupManager.native.js b/node_modules/expo-notifications/build/NotificationChannelGroupManager.native.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationChannelGroupManager.native.js.map b/node_modules/expo-notifications/build/NotificationChannelGroupManager.native.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationChannelGroupManager.types.d.ts b/node_modules/expo-notifications/build/NotificationChannelGroupManager.types.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationChannelGroupManager.types.d.ts.map b/node_modules/expo-notifications/build/NotificationChannelGroupManager.types.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationChannelGroupManager.types.js b/node_modules/expo-notifications/build/NotificationChannelGroupManager.types.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationChannelGroupManager.types.js.map b/node_modules/expo-notifications/build/NotificationChannelGroupManager.types.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationChannelManager.d.ts b/node_modules/expo-notifications/build/NotificationChannelManager.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationChannelManager.d.ts.map b/node_modules/expo-notifications/build/NotificationChannelManager.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationChannelManager.js b/node_modules/expo-notifications/build/NotificationChannelManager.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationChannelManager.js.map b/node_modules/expo-notifications/build/NotificationChannelManager.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationChannelManager.native.d.ts b/node_modules/expo-notifications/build/NotificationChannelManager.native.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationChannelManager.native.d.ts.map b/node_modules/expo-notifications/build/NotificationChannelManager.native.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationChannelManager.native.js b/node_modules/expo-notifications/build/NotificationChannelManager.native.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationChannelManager.native.js.map b/node_modules/expo-notifications/build/NotificationChannelManager.native.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationChannelManager.types.d.ts b/node_modules/expo-notifications/build/NotificationChannelManager.types.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationChannelManager.types.d.ts.map b/node_modules/expo-notifications/build/NotificationChannelManager.types.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationChannelManager.types.js b/node_modules/expo-notifications/build/NotificationChannelManager.types.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationChannelManager.types.js.map b/node_modules/expo-notifications/build/NotificationChannelManager.types.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationPermissions.d.ts b/node_modules/expo-notifications/build/NotificationPermissions.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationPermissions.d.ts.map b/node_modules/expo-notifications/build/NotificationPermissions.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationPermissions.js b/node_modules/expo-notifications/build/NotificationPermissions.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationPermissions.js.map b/node_modules/expo-notifications/build/NotificationPermissions.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationPermissions.types.d.ts b/node_modules/expo-notifications/build/NotificationPermissions.types.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationPermissions.types.d.ts.map b/node_modules/expo-notifications/build/NotificationPermissions.types.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationPermissions.types.js b/node_modules/expo-notifications/build/NotificationPermissions.types.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationPermissions.types.js.map b/node_modules/expo-notifications/build/NotificationPermissions.types.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationPermissionsModule.d.ts b/node_modules/expo-notifications/build/NotificationPermissionsModule.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationPermissionsModule.d.ts.map b/node_modules/expo-notifications/build/NotificationPermissionsModule.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationPermissionsModule.js b/node_modules/expo-notifications/build/NotificationPermissionsModule.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationPermissionsModule.js.map b/node_modules/expo-notifications/build/NotificationPermissionsModule.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationPermissionsModule.native.d.ts b/node_modules/expo-notifications/build/NotificationPermissionsModule.native.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationPermissionsModule.native.d.ts.map b/node_modules/expo-notifications/build/NotificationPermissionsModule.native.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationPermissionsModule.native.js b/node_modules/expo-notifications/build/NotificationPermissionsModule.native.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationPermissionsModule.native.js.map b/node_modules/expo-notifications/build/NotificationPermissionsModule.native.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationPermissionsModule.types.d.ts b/node_modules/expo-notifications/build/NotificationPermissionsModule.types.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationPermissionsModule.types.d.ts.map b/node_modules/expo-notifications/build/NotificationPermissionsModule.types.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationPermissionsModule.types.js b/node_modules/expo-notifications/build/NotificationPermissionsModule.types.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationPermissionsModule.types.js.map b/node_modules/expo-notifications/build/NotificationPermissionsModule.types.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationPresenterModule.d.ts b/node_modules/expo-notifications/build/NotificationPresenterModule.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationPresenterModule.d.ts.map b/node_modules/expo-notifications/build/NotificationPresenterModule.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationPresenterModule.js b/node_modules/expo-notifications/build/NotificationPresenterModule.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationPresenterModule.js.map b/node_modules/expo-notifications/build/NotificationPresenterModule.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationPresenterModule.native.d.ts b/node_modules/expo-notifications/build/NotificationPresenterModule.native.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationPresenterModule.native.d.ts.map b/node_modules/expo-notifications/build/NotificationPresenterModule.native.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationPresenterModule.native.js b/node_modules/expo-notifications/build/NotificationPresenterModule.native.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationPresenterModule.native.js.map b/node_modules/expo-notifications/build/NotificationPresenterModule.native.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationPresenterModule.types.d.ts b/node_modules/expo-notifications/build/NotificationPresenterModule.types.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationPresenterModule.types.d.ts.map b/node_modules/expo-notifications/build/NotificationPresenterModule.types.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationPresenterModule.types.js b/node_modules/expo-notifications/build/NotificationPresenterModule.types.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationPresenterModule.types.js.map b/node_modules/expo-notifications/build/NotificationPresenterModule.types.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationScheduler.d.ts b/node_modules/expo-notifications/build/NotificationScheduler.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationScheduler.d.ts.map b/node_modules/expo-notifications/build/NotificationScheduler.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationScheduler.js b/node_modules/expo-notifications/build/NotificationScheduler.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationScheduler.js.map b/node_modules/expo-notifications/build/NotificationScheduler.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationScheduler.native.d.ts b/node_modules/expo-notifications/build/NotificationScheduler.native.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationScheduler.native.d.ts.map b/node_modules/expo-notifications/build/NotificationScheduler.native.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationScheduler.native.js b/node_modules/expo-notifications/build/NotificationScheduler.native.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationScheduler.native.js.map b/node_modules/expo-notifications/build/NotificationScheduler.native.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationScheduler.types.d.ts b/node_modules/expo-notifications/build/NotificationScheduler.types.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationScheduler.types.d.ts.map b/node_modules/expo-notifications/build/NotificationScheduler.types.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationScheduler.types.js b/node_modules/expo-notifications/build/NotificationScheduler.types.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationScheduler.types.js.map b/node_modules/expo-notifications/build/NotificationScheduler.types.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/Notifications.types.d.ts b/node_modules/expo-notifications/build/Notifications.types.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/Notifications.types.d.ts.map b/node_modules/expo-notifications/build/Notifications.types.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/Notifications.types.js b/node_modules/expo-notifications/build/Notifications.types.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/Notifications.types.js.map b/node_modules/expo-notifications/build/Notifications.types.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationsEmitter.d.ts b/node_modules/expo-notifications/build/NotificationsEmitter.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationsEmitter.d.ts.map b/node_modules/expo-notifications/build/NotificationsEmitter.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationsEmitter.js b/node_modules/expo-notifications/build/NotificationsEmitter.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationsEmitter.js.map b/node_modules/expo-notifications/build/NotificationsEmitter.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationsEmitterModule.d.ts b/node_modules/expo-notifications/build/NotificationsEmitterModule.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationsEmitterModule.d.ts.map b/node_modules/expo-notifications/build/NotificationsEmitterModule.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationsEmitterModule.js b/node_modules/expo-notifications/build/NotificationsEmitterModule.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationsEmitterModule.js.map b/node_modules/expo-notifications/build/NotificationsEmitterModule.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationsEmitterModule.native.d.ts b/node_modules/expo-notifications/build/NotificationsEmitterModule.native.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationsEmitterModule.native.d.ts.map b/node_modules/expo-notifications/build/NotificationsEmitterModule.native.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationsEmitterModule.native.js b/node_modules/expo-notifications/build/NotificationsEmitterModule.native.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationsEmitterModule.native.js.map b/node_modules/expo-notifications/build/NotificationsEmitterModule.native.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationsEmitterModule.types.d.ts b/node_modules/expo-notifications/build/NotificationsEmitterModule.types.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationsEmitterModule.types.d.ts.map b/node_modules/expo-notifications/build/NotificationsEmitterModule.types.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationsEmitterModule.types.js b/node_modules/expo-notifications/build/NotificationsEmitterModule.types.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationsEmitterModule.types.js.map b/node_modules/expo-notifications/build/NotificationsEmitterModule.types.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationsHandler.d.ts b/node_modules/expo-notifications/build/NotificationsHandler.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationsHandler.d.ts.map b/node_modules/expo-notifications/build/NotificationsHandler.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationsHandler.js b/node_modules/expo-notifications/build/NotificationsHandler.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationsHandler.js.map b/node_modules/expo-notifications/build/NotificationsHandler.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationsHandlerModule.d.ts b/node_modules/expo-notifications/build/NotificationsHandlerModule.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationsHandlerModule.d.ts.map b/node_modules/expo-notifications/build/NotificationsHandlerModule.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationsHandlerModule.js b/node_modules/expo-notifications/build/NotificationsHandlerModule.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationsHandlerModule.js.map b/node_modules/expo-notifications/build/NotificationsHandlerModule.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationsHandlerModule.native.d.ts b/node_modules/expo-notifications/build/NotificationsHandlerModule.native.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationsHandlerModule.native.d.ts.map b/node_modules/expo-notifications/build/NotificationsHandlerModule.native.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationsHandlerModule.native.js b/node_modules/expo-notifications/build/NotificationsHandlerModule.native.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationsHandlerModule.native.js.map b/node_modules/expo-notifications/build/NotificationsHandlerModule.native.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationsHandlerModule.types.d.ts b/node_modules/expo-notifications/build/NotificationsHandlerModule.types.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationsHandlerModule.types.d.ts.map b/node_modules/expo-notifications/build/NotificationsHandlerModule.types.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationsHandlerModule.types.js b/node_modules/expo-notifications/build/NotificationsHandlerModule.types.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/NotificationsHandlerModule.types.js.map b/node_modules/expo-notifications/build/NotificationsHandlerModule.types.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/PushTokenManager.d.ts b/node_modules/expo-notifications/build/PushTokenManager.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/PushTokenManager.d.ts.map b/node_modules/expo-notifications/build/PushTokenManager.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/PushTokenManager.js b/node_modules/expo-notifications/build/PushTokenManager.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/PushTokenManager.js.map b/node_modules/expo-notifications/build/PushTokenManager.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/PushTokenManager.native.d.ts b/node_modules/expo-notifications/build/PushTokenManager.native.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/PushTokenManager.native.d.ts.map b/node_modules/expo-notifications/build/PushTokenManager.native.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/PushTokenManager.native.js b/node_modules/expo-notifications/build/PushTokenManager.native.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/PushTokenManager.native.js.map b/node_modules/expo-notifications/build/PushTokenManager.native.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/PushTokenManager.types.d.ts b/node_modules/expo-notifications/build/PushTokenManager.types.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/PushTokenManager.types.d.ts.map b/node_modules/expo-notifications/build/PushTokenManager.types.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/PushTokenManager.types.js b/node_modules/expo-notifications/build/PushTokenManager.types.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/PushTokenManager.types.js.map b/node_modules/expo-notifications/build/PushTokenManager.types.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/ServerRegistrationModule.d.ts b/node_modules/expo-notifications/build/ServerRegistrationModule.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/ServerRegistrationModule.d.ts.map b/node_modules/expo-notifications/build/ServerRegistrationModule.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/ServerRegistrationModule.js b/node_modules/expo-notifications/build/ServerRegistrationModule.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/ServerRegistrationModule.js.map b/node_modules/expo-notifications/build/ServerRegistrationModule.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/ServerRegistrationModule.native.d.ts b/node_modules/expo-notifications/build/ServerRegistrationModule.native.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/ServerRegistrationModule.native.d.ts.map b/node_modules/expo-notifications/build/ServerRegistrationModule.native.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/ServerRegistrationModule.native.js b/node_modules/expo-notifications/build/ServerRegistrationModule.native.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/ServerRegistrationModule.native.js.map b/node_modules/expo-notifications/build/ServerRegistrationModule.native.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/ServerRegistrationModule.types.d.ts b/node_modules/expo-notifications/build/ServerRegistrationModule.types.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/ServerRegistrationModule.types.d.ts.map b/node_modules/expo-notifications/build/ServerRegistrationModule.types.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/ServerRegistrationModule.types.js b/node_modules/expo-notifications/build/ServerRegistrationModule.types.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/ServerRegistrationModule.types.js.map b/node_modules/expo-notifications/build/ServerRegistrationModule.types.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/ServerRegistrationModule.web.d.ts b/node_modules/expo-notifications/build/ServerRegistrationModule.web.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/ServerRegistrationModule.web.d.ts.map b/node_modules/expo-notifications/build/ServerRegistrationModule.web.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/ServerRegistrationModule.web.js b/node_modules/expo-notifications/build/ServerRegistrationModule.web.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/ServerRegistrationModule.web.js.map b/node_modules/expo-notifications/build/ServerRegistrationModule.web.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/TokenEmitter.d.ts b/node_modules/expo-notifications/build/TokenEmitter.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/TokenEmitter.d.ts.map b/node_modules/expo-notifications/build/TokenEmitter.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/TokenEmitter.js b/node_modules/expo-notifications/build/TokenEmitter.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/TokenEmitter.js.map b/node_modules/expo-notifications/build/TokenEmitter.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/Tokens.types.d.ts b/node_modules/expo-notifications/build/Tokens.types.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/Tokens.types.d.ts.map b/node_modules/expo-notifications/build/Tokens.types.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/Tokens.types.js b/node_modules/expo-notifications/build/Tokens.types.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/Tokens.types.js.map b/node_modules/expo-notifications/build/Tokens.types.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/TopicSubscriptionModule.android.d.ts b/node_modules/expo-notifications/build/TopicSubscriptionModule.android.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/TopicSubscriptionModule.android.d.ts.map b/node_modules/expo-notifications/build/TopicSubscriptionModule.android.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/TopicSubscriptionModule.android.js b/node_modules/expo-notifications/build/TopicSubscriptionModule.android.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/TopicSubscriptionModule.android.js.map b/node_modules/expo-notifications/build/TopicSubscriptionModule.android.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/TopicSubscriptionModule.d.ts b/node_modules/expo-notifications/build/TopicSubscriptionModule.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/TopicSubscriptionModule.d.ts.map b/node_modules/expo-notifications/build/TopicSubscriptionModule.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/TopicSubscriptionModule.js b/node_modules/expo-notifications/build/TopicSubscriptionModule.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/TopicSubscriptionModule.js.map b/node_modules/expo-notifications/build/TopicSubscriptionModule.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/TopicSubscriptionModule.types.d.ts b/node_modules/expo-notifications/build/TopicSubscriptionModule.types.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/TopicSubscriptionModule.types.d.ts.map b/node_modules/expo-notifications/build/TopicSubscriptionModule.types.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/TopicSubscriptionModule.types.js b/node_modules/expo-notifications/build/TopicSubscriptionModule.types.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/TopicSubscriptionModule.types.js.map b/node_modules/expo-notifications/build/TopicSubscriptionModule.types.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/cancelAllScheduledNotificationsAsync.d.ts b/node_modules/expo-notifications/build/cancelAllScheduledNotificationsAsync.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/cancelAllScheduledNotificationsAsync.d.ts.map b/node_modules/expo-notifications/build/cancelAllScheduledNotificationsAsync.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/cancelAllScheduledNotificationsAsync.js b/node_modules/expo-notifications/build/cancelAllScheduledNotificationsAsync.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/cancelAllScheduledNotificationsAsync.js.map b/node_modules/expo-notifications/build/cancelAllScheduledNotificationsAsync.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/cancelScheduledNotificationAsync.d.ts b/node_modules/expo-notifications/build/cancelScheduledNotificationAsync.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/cancelScheduledNotificationAsync.d.ts.map b/node_modules/expo-notifications/build/cancelScheduledNotificationAsync.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/cancelScheduledNotificationAsync.js b/node_modules/expo-notifications/build/cancelScheduledNotificationAsync.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/cancelScheduledNotificationAsync.js.map b/node_modules/expo-notifications/build/cancelScheduledNotificationAsync.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/deleteNotificationCategoryAsync.d.ts b/node_modules/expo-notifications/build/deleteNotificationCategoryAsync.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/deleteNotificationCategoryAsync.d.ts.map b/node_modules/expo-notifications/build/deleteNotificationCategoryAsync.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/deleteNotificationCategoryAsync.js b/node_modules/expo-notifications/build/deleteNotificationCategoryAsync.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/deleteNotificationCategoryAsync.js.map b/node_modules/expo-notifications/build/deleteNotificationCategoryAsync.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/deleteNotificationChannelAsync.android.d.ts b/node_modules/expo-notifications/build/deleteNotificationChannelAsync.android.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/deleteNotificationChannelAsync.android.d.ts.map b/node_modules/expo-notifications/build/deleteNotificationChannelAsync.android.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/deleteNotificationChannelAsync.android.js b/node_modules/expo-notifications/build/deleteNotificationChannelAsync.android.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/deleteNotificationChannelAsync.android.js.map b/node_modules/expo-notifications/build/deleteNotificationChannelAsync.android.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/deleteNotificationChannelAsync.d.ts b/node_modules/expo-notifications/build/deleteNotificationChannelAsync.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/deleteNotificationChannelAsync.d.ts.map b/node_modules/expo-notifications/build/deleteNotificationChannelAsync.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/deleteNotificationChannelAsync.js b/node_modules/expo-notifications/build/deleteNotificationChannelAsync.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/deleteNotificationChannelAsync.js.map b/node_modules/expo-notifications/build/deleteNotificationChannelAsync.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/deleteNotificationChannelGroupAsync.android.d.ts b/node_modules/expo-notifications/build/deleteNotificationChannelGroupAsync.android.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/deleteNotificationChannelGroupAsync.android.d.ts.map b/node_modules/expo-notifications/build/deleteNotificationChannelGroupAsync.android.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/deleteNotificationChannelGroupAsync.android.js b/node_modules/expo-notifications/build/deleteNotificationChannelGroupAsync.android.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/deleteNotificationChannelGroupAsync.android.js.map b/node_modules/expo-notifications/build/deleteNotificationChannelGroupAsync.android.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/deleteNotificationChannelGroupAsync.d.ts b/node_modules/expo-notifications/build/deleteNotificationChannelGroupAsync.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/deleteNotificationChannelGroupAsync.d.ts.map b/node_modules/expo-notifications/build/deleteNotificationChannelGroupAsync.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/deleteNotificationChannelGroupAsync.js b/node_modules/expo-notifications/build/deleteNotificationChannelGroupAsync.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/deleteNotificationChannelGroupAsync.js.map b/node_modules/expo-notifications/build/deleteNotificationChannelGroupAsync.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/dismissAllNotificationsAsync.d.ts b/node_modules/expo-notifications/build/dismissAllNotificationsAsync.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/dismissAllNotificationsAsync.d.ts.map b/node_modules/expo-notifications/build/dismissAllNotificationsAsync.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/dismissAllNotificationsAsync.js b/node_modules/expo-notifications/build/dismissAllNotificationsAsync.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/dismissAllNotificationsAsync.js.map b/node_modules/expo-notifications/build/dismissAllNotificationsAsync.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/dismissNotificationAsync.d.ts b/node_modules/expo-notifications/build/dismissNotificationAsync.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/dismissNotificationAsync.d.ts.map b/node_modules/expo-notifications/build/dismissNotificationAsync.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/dismissNotificationAsync.js b/node_modules/expo-notifications/build/dismissNotificationAsync.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/dismissNotificationAsync.js.map b/node_modules/expo-notifications/build/dismissNotificationAsync.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/getAllScheduledNotificationsAsync.d.ts b/node_modules/expo-notifications/build/getAllScheduledNotificationsAsync.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/getAllScheduledNotificationsAsync.d.ts.map b/node_modules/expo-notifications/build/getAllScheduledNotificationsAsync.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/getAllScheduledNotificationsAsync.js b/node_modules/expo-notifications/build/getAllScheduledNotificationsAsync.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/getAllScheduledNotificationsAsync.js.map b/node_modules/expo-notifications/build/getAllScheduledNotificationsAsync.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/getBadgeCountAsync.d.ts b/node_modules/expo-notifications/build/getBadgeCountAsync.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/getBadgeCountAsync.d.ts.map b/node_modules/expo-notifications/build/getBadgeCountAsync.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/getBadgeCountAsync.js b/node_modules/expo-notifications/build/getBadgeCountAsync.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/getBadgeCountAsync.js.map b/node_modules/expo-notifications/build/getBadgeCountAsync.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/getDevicePushTokenAsync.d.ts b/node_modules/expo-notifications/build/getDevicePushTokenAsync.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/getDevicePushTokenAsync.d.ts.map b/node_modules/expo-notifications/build/getDevicePushTokenAsync.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/getDevicePushTokenAsync.js b/node_modules/expo-notifications/build/getDevicePushTokenAsync.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/getDevicePushTokenAsync.js.map b/node_modules/expo-notifications/build/getDevicePushTokenAsync.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/getDevicePushTokenAsync.web.d.ts b/node_modules/expo-notifications/build/getDevicePushTokenAsync.web.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/getDevicePushTokenAsync.web.d.ts.map b/node_modules/expo-notifications/build/getDevicePushTokenAsync.web.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/getDevicePushTokenAsync.web.js b/node_modules/expo-notifications/build/getDevicePushTokenAsync.web.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/getDevicePushTokenAsync.web.js.map b/node_modules/expo-notifications/build/getDevicePushTokenAsync.web.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/getExpoPushTokenAsync.d.ts b/node_modules/expo-notifications/build/getExpoPushTokenAsync.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/getExpoPushTokenAsync.d.ts.map b/node_modules/expo-notifications/build/getExpoPushTokenAsync.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/getExpoPushTokenAsync.js b/node_modules/expo-notifications/build/getExpoPushTokenAsync.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/getExpoPushTokenAsync.js.map b/node_modules/expo-notifications/build/getExpoPushTokenAsync.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/getNextTriggerDateAsync.d.ts b/node_modules/expo-notifications/build/getNextTriggerDateAsync.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/getNextTriggerDateAsync.d.ts.map b/node_modules/expo-notifications/build/getNextTriggerDateAsync.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/getNextTriggerDateAsync.js b/node_modules/expo-notifications/build/getNextTriggerDateAsync.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/getNextTriggerDateAsync.js.map b/node_modules/expo-notifications/build/getNextTriggerDateAsync.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/getNotificationCategoriesAsync.d.ts b/node_modules/expo-notifications/build/getNotificationCategoriesAsync.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/getNotificationCategoriesAsync.d.ts.map b/node_modules/expo-notifications/build/getNotificationCategoriesAsync.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/getNotificationCategoriesAsync.js b/node_modules/expo-notifications/build/getNotificationCategoriesAsync.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/getNotificationCategoriesAsync.js.map b/node_modules/expo-notifications/build/getNotificationCategoriesAsync.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/getNotificationChannelAsync.android.d.ts b/node_modules/expo-notifications/build/getNotificationChannelAsync.android.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/getNotificationChannelAsync.android.d.ts.map b/node_modules/expo-notifications/build/getNotificationChannelAsync.android.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/getNotificationChannelAsync.android.js b/node_modules/expo-notifications/build/getNotificationChannelAsync.android.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/getNotificationChannelAsync.android.js.map b/node_modules/expo-notifications/build/getNotificationChannelAsync.android.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/getNotificationChannelAsync.d.ts b/node_modules/expo-notifications/build/getNotificationChannelAsync.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/getNotificationChannelAsync.d.ts.map b/node_modules/expo-notifications/build/getNotificationChannelAsync.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/getNotificationChannelAsync.js b/node_modules/expo-notifications/build/getNotificationChannelAsync.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/getNotificationChannelAsync.js.map b/node_modules/expo-notifications/build/getNotificationChannelAsync.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/getNotificationChannelGroupAsync.android.d.ts b/node_modules/expo-notifications/build/getNotificationChannelGroupAsync.android.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/getNotificationChannelGroupAsync.android.d.ts.map b/node_modules/expo-notifications/build/getNotificationChannelGroupAsync.android.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/getNotificationChannelGroupAsync.android.js b/node_modules/expo-notifications/build/getNotificationChannelGroupAsync.android.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/getNotificationChannelGroupAsync.android.js.map b/node_modules/expo-notifications/build/getNotificationChannelGroupAsync.android.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/getNotificationChannelGroupAsync.d.ts b/node_modules/expo-notifications/build/getNotificationChannelGroupAsync.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/getNotificationChannelGroupAsync.d.ts.map b/node_modules/expo-notifications/build/getNotificationChannelGroupAsync.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/getNotificationChannelGroupAsync.js b/node_modules/expo-notifications/build/getNotificationChannelGroupAsync.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/getNotificationChannelGroupAsync.js.map b/node_modules/expo-notifications/build/getNotificationChannelGroupAsync.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/getNotificationChannelGroupsAsync.android.d.ts b/node_modules/expo-notifications/build/getNotificationChannelGroupsAsync.android.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/getNotificationChannelGroupsAsync.android.d.ts.map b/node_modules/expo-notifications/build/getNotificationChannelGroupsAsync.android.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/getNotificationChannelGroupsAsync.android.js b/node_modules/expo-notifications/build/getNotificationChannelGroupsAsync.android.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/getNotificationChannelGroupsAsync.android.js.map b/node_modules/expo-notifications/build/getNotificationChannelGroupsAsync.android.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/getNotificationChannelGroupsAsync.d.ts b/node_modules/expo-notifications/build/getNotificationChannelGroupsAsync.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/getNotificationChannelGroupsAsync.d.ts.map b/node_modules/expo-notifications/build/getNotificationChannelGroupsAsync.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/getNotificationChannelGroupsAsync.js b/node_modules/expo-notifications/build/getNotificationChannelGroupsAsync.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/getNotificationChannelGroupsAsync.js.map b/node_modules/expo-notifications/build/getNotificationChannelGroupsAsync.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/getNotificationChannelsAsync.android.d.ts b/node_modules/expo-notifications/build/getNotificationChannelsAsync.android.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/getNotificationChannelsAsync.android.d.ts.map b/node_modules/expo-notifications/build/getNotificationChannelsAsync.android.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/getNotificationChannelsAsync.android.js b/node_modules/expo-notifications/build/getNotificationChannelsAsync.android.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/getNotificationChannelsAsync.android.js.map b/node_modules/expo-notifications/build/getNotificationChannelsAsync.android.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/getNotificationChannelsAsync.d.ts b/node_modules/expo-notifications/build/getNotificationChannelsAsync.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/getNotificationChannelsAsync.d.ts.map b/node_modules/expo-notifications/build/getNotificationChannelsAsync.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/getNotificationChannelsAsync.js b/node_modules/expo-notifications/build/getNotificationChannelsAsync.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/getNotificationChannelsAsync.js.map b/node_modules/expo-notifications/build/getNotificationChannelsAsync.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/getPresentedNotificationsAsync.d.ts b/node_modules/expo-notifications/build/getPresentedNotificationsAsync.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/getPresentedNotificationsAsync.d.ts.map b/node_modules/expo-notifications/build/getPresentedNotificationsAsync.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/getPresentedNotificationsAsync.js b/node_modules/expo-notifications/build/getPresentedNotificationsAsync.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/getPresentedNotificationsAsync.js.map b/node_modules/expo-notifications/build/getPresentedNotificationsAsync.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/hasValidTriggerObject.d.ts b/node_modules/expo-notifications/build/hasValidTriggerObject.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/hasValidTriggerObject.d.ts.map b/node_modules/expo-notifications/build/hasValidTriggerObject.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/hasValidTriggerObject.js b/node_modules/expo-notifications/build/hasValidTriggerObject.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/hasValidTriggerObject.js.map b/node_modules/expo-notifications/build/hasValidTriggerObject.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/index.d.ts b/node_modules/expo-notifications/build/index.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/index.d.ts.map b/node_modules/expo-notifications/build/index.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/index.js b/node_modules/expo-notifications/build/index.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/index.js.map b/node_modules/expo-notifications/build/index.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/registerTaskAsync.d.ts b/node_modules/expo-notifications/build/registerTaskAsync.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/registerTaskAsync.d.ts.map b/node_modules/expo-notifications/build/registerTaskAsync.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/registerTaskAsync.js b/node_modules/expo-notifications/build/registerTaskAsync.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/registerTaskAsync.js.map b/node_modules/expo-notifications/build/registerTaskAsync.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/scheduleNotificationAsync.d.ts b/node_modules/expo-notifications/build/scheduleNotificationAsync.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/scheduleNotificationAsync.d.ts.map b/node_modules/expo-notifications/build/scheduleNotificationAsync.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/scheduleNotificationAsync.js b/node_modules/expo-notifications/build/scheduleNotificationAsync.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/scheduleNotificationAsync.js.map b/node_modules/expo-notifications/build/scheduleNotificationAsync.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/setBadgeCountAsync.d.ts b/node_modules/expo-notifications/build/setBadgeCountAsync.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/setBadgeCountAsync.d.ts.map b/node_modules/expo-notifications/build/setBadgeCountAsync.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/setBadgeCountAsync.js b/node_modules/expo-notifications/build/setBadgeCountAsync.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/setBadgeCountAsync.js.map b/node_modules/expo-notifications/build/setBadgeCountAsync.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/setNotificationCategoryAsync.d.ts b/node_modules/expo-notifications/build/setNotificationCategoryAsync.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/setNotificationCategoryAsync.d.ts.map b/node_modules/expo-notifications/build/setNotificationCategoryAsync.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/setNotificationCategoryAsync.js b/node_modules/expo-notifications/build/setNotificationCategoryAsync.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/setNotificationCategoryAsync.js.map b/node_modules/expo-notifications/build/setNotificationCategoryAsync.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/setNotificationChannelAsync.android.d.ts b/node_modules/expo-notifications/build/setNotificationChannelAsync.android.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/setNotificationChannelAsync.android.d.ts.map b/node_modules/expo-notifications/build/setNotificationChannelAsync.android.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/setNotificationChannelAsync.android.js b/node_modules/expo-notifications/build/setNotificationChannelAsync.android.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/setNotificationChannelAsync.android.js.map b/node_modules/expo-notifications/build/setNotificationChannelAsync.android.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/setNotificationChannelAsync.d.ts b/node_modules/expo-notifications/build/setNotificationChannelAsync.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/setNotificationChannelAsync.d.ts.map b/node_modules/expo-notifications/build/setNotificationChannelAsync.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/setNotificationChannelAsync.js b/node_modules/expo-notifications/build/setNotificationChannelAsync.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/setNotificationChannelAsync.js.map b/node_modules/expo-notifications/build/setNotificationChannelAsync.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/setNotificationChannelGroupAsync.android.d.ts b/node_modules/expo-notifications/build/setNotificationChannelGroupAsync.android.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/setNotificationChannelGroupAsync.android.d.ts.map b/node_modules/expo-notifications/build/setNotificationChannelGroupAsync.android.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/setNotificationChannelGroupAsync.android.js b/node_modules/expo-notifications/build/setNotificationChannelGroupAsync.android.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/setNotificationChannelGroupAsync.android.js.map b/node_modules/expo-notifications/build/setNotificationChannelGroupAsync.android.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/setNotificationChannelGroupAsync.d.ts b/node_modules/expo-notifications/build/setNotificationChannelGroupAsync.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/setNotificationChannelGroupAsync.d.ts.map b/node_modules/expo-notifications/build/setNotificationChannelGroupAsync.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/setNotificationChannelGroupAsync.js b/node_modules/expo-notifications/build/setNotificationChannelGroupAsync.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/setNotificationChannelGroupAsync.js.map b/node_modules/expo-notifications/build/setNotificationChannelGroupAsync.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/topicSubscription.d.ts b/node_modules/expo-notifications/build/topicSubscription.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/topicSubscription.d.ts.map b/node_modules/expo-notifications/build/topicSubscription.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/topicSubscription.js b/node_modules/expo-notifications/build/topicSubscription.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/topicSubscription.js.map b/node_modules/expo-notifications/build/topicSubscription.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/unregisterForNotificationsAsync.d.ts b/node_modules/expo-notifications/build/unregisterForNotificationsAsync.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/unregisterForNotificationsAsync.d.ts.map b/node_modules/expo-notifications/build/unregisterForNotificationsAsync.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/unregisterForNotificationsAsync.js b/node_modules/expo-notifications/build/unregisterForNotificationsAsync.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/unregisterForNotificationsAsync.js.map b/node_modules/expo-notifications/build/unregisterForNotificationsAsync.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/unregisterTaskAsync.d.ts b/node_modules/expo-notifications/build/unregisterTaskAsync.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/unregisterTaskAsync.d.ts.map b/node_modules/expo-notifications/build/unregisterTaskAsync.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/unregisterTaskAsync.js b/node_modules/expo-notifications/build/unregisterTaskAsync.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/unregisterTaskAsync.js.map b/node_modules/expo-notifications/build/unregisterTaskAsync.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/useLastNotificationResponse.d.ts b/node_modules/expo-notifications/build/useLastNotificationResponse.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/useLastNotificationResponse.d.ts.map b/node_modules/expo-notifications/build/useLastNotificationResponse.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/useLastNotificationResponse.js b/node_modules/expo-notifications/build/useLastNotificationResponse.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/useLastNotificationResponse.js.map b/node_modules/expo-notifications/build/useLastNotificationResponse.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/utils/backoff.d.ts b/node_modules/expo-notifications/build/utils/backoff.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/utils/backoff.d.ts.map b/node_modules/expo-notifications/build/utils/backoff.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/utils/backoff.js b/node_modules/expo-notifications/build/utils/backoff.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/utils/backoff.js.map b/node_modules/expo-notifications/build/utils/backoff.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/utils/mapNotificationResponse.d.ts b/node_modules/expo-notifications/build/utils/mapNotificationResponse.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/utils/mapNotificationResponse.d.ts.map b/node_modules/expo-notifications/build/utils/mapNotificationResponse.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/utils/mapNotificationResponse.js b/node_modules/expo-notifications/build/utils/mapNotificationResponse.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/utils/mapNotificationResponse.js.map b/node_modules/expo-notifications/build/utils/mapNotificationResponse.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/utils/updateDevicePushTokenAsync.d.ts b/node_modules/expo-notifications/build/utils/updateDevicePushTokenAsync.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/utils/updateDevicePushTokenAsync.d.ts.map b/node_modules/expo-notifications/build/utils/updateDevicePushTokenAsync.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/utils/updateDevicePushTokenAsync.js b/node_modules/expo-notifications/build/utils/updateDevicePushTokenAsync.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/utils/updateDevicePushTokenAsync.js.map b/node_modules/expo-notifications/build/utils/updateDevicePushTokenAsync.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/warnOfExpoGoPushUsage.d.ts b/node_modules/expo-notifications/build/warnOfExpoGoPushUsage.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/warnOfExpoGoPushUsage.d.ts.map b/node_modules/expo-notifications/build/warnOfExpoGoPushUsage.d.ts.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/build/warnOfExpoGoPushUsage.js b/node_modules/expo-notifications/build/warnOfExpoGoPushUsage.js
+old mode 100644
+new mode 100755
+index 8260405..f1892c3
+--- a/node_modules/expo-notifications/build/warnOfExpoGoPushUsage.js
++++ b/node_modules/expo-notifications/build/warnOfExpoGoPushUsage.js
+@@ -5,7 +5,8 @@ export const warnOfExpoGoPushUsage = () => {
+     if (isRunningInExpoGo() && !didWarn) {
+         const message = `expo-notifications: Android Push notifications (remote notifications) functionality provided by expo-notifications was removed from Expo Go with the release of SDK 53. Use a development build instead of Expo Go. Learn more at https://docs.expo.dev/develop/development-builds/introduction/.`;
+         if (Platform.OS === 'android') {
+-            throw new Error(message);
++            didWarn = true;
++            console.warn(message);
+         }
+         else if (__DEV__) {
+             didWarn = true;
+diff --git a/node_modules/expo-notifications/build/warnOfExpoGoPushUsage.js.map b/node_modules/expo-notifications/build/warnOfExpoGoPushUsage.js.map
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/expo-module.config.json b/node_modules/expo-notifications/expo-module.config.json
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/ios/ExpoNotifications.podspec b/node_modules/expo-notifications/ios/ExpoNotifications.podspec
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/ios/ExpoNotifications/Badge/BadgeModule.swift b/node_modules/expo-notifications/ios/ExpoNotifications/Badge/BadgeModule.swift
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/ios/ExpoNotifications/Notifications/Background/BackgroundEventTransformer.swift b/node_modules/expo-notifications/ios/ExpoNotifications/Notifications/Background/BackgroundEventTransformer.swift
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/ios/ExpoNotifications/Notifications/Background/BackgroundModule.swift b/node_modules/expo-notifications/ios/ExpoNotifications/Notifications/Background/BackgroundModule.swift
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/ios/ExpoNotifications/Notifications/Background/NotificationsBackgroundTaskConsumer.swift b/node_modules/expo-notifications/ios/ExpoNotifications/Notifications/Background/NotificationsBackgroundTaskConsumer.swift
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/ios/ExpoNotifications/Notifications/Categories/CategoriesModule.swift b/node_modules/expo-notifications/ios/ExpoNotifications/Notifications/Categories/CategoriesModule.swift
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/ios/ExpoNotifications/Notifications/DateComponentsSerializer.swift b/node_modules/expo-notifications/ios/ExpoNotifications/Notifications/DateComponentsSerializer.swift
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/ios/ExpoNotifications/Notifications/Emitter/EmitterModule.swift b/node_modules/expo-notifications/ios/ExpoNotifications/Notifications/Emitter/EmitterModule.swift
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/ios/ExpoNotifications/Notifications/Handler/HandlerModule.swift b/node_modules/expo-notifications/ios/ExpoNotifications/Notifications/Handler/HandlerModule.swift
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/ios/ExpoNotifications/Notifications/Handler/SingleNotificationHandlerTask.swift b/node_modules/expo-notifications/ios/ExpoNotifications/Notifications/Handler/SingleNotificationHandlerTask.swift
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/ios/ExpoNotifications/Notifications/NotificationCenterManager.swift b/node_modules/expo-notifications/ios/ExpoNotifications/Notifications/NotificationCenterManager.swift
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/ios/ExpoNotifications/Notifications/NotificationRecords.swift b/node_modules/expo-notifications/ios/ExpoNotifications/Notifications/NotificationRecords.swift
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/ios/ExpoNotifications/Notifications/NotificationSerializer.swift b/node_modules/expo-notifications/ios/ExpoNotifications/Notifications/NotificationSerializer.swift
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/ios/ExpoNotifications/Notifications/NotificationsAppDelegateSubscriber.swift b/node_modules/expo-notifications/ios/ExpoNotifications/Notifications/NotificationsAppDelegateSubscriber.swift
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/ios/ExpoNotifications/Notifications/Presenting/PresentationModule.swift b/node_modules/expo-notifications/ios/ExpoNotifications/Notifications/Presenting/PresentationModule.swift
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/ios/ExpoNotifications/Notifications/Scheduling/SchedulerModule.swift b/node_modules/expo-notifications/ios/ExpoNotifications/Notifications/Scheduling/SchedulerModule.swift
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/ios/ExpoNotifications/Notifications/TriggerRecords.swift b/node_modules/expo-notifications/ios/ExpoNotifications/Notifications/TriggerRecords.swift
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/ios/ExpoNotifications/Permissions/ExpoNotificationsPermissionsRequester.swift b/node_modules/expo-notifications/ios/ExpoNotifications/Permissions/ExpoNotificationsPermissionsRequester.swift
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/ios/ExpoNotifications/Permissions/PermissionsModule.swift b/node_modules/expo-notifications/ios/ExpoNotifications/Permissions/PermissionsModule.swift
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/ios/ExpoNotifications/PushToken/PushTokenModule.swift b/node_modules/expo-notifications/ios/ExpoNotifications/PushToken/PushTokenModule.swift
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/ios/ExpoNotifications/ServerRegistration/ServerRegistrationModule.swift b/node_modules/expo-notifications/ios/ExpoNotifications/ServerRegistration/ServerRegistrationModule.swift
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/ios/PrivacyInfo.xcprivacy b/node_modules/expo-notifications/ios/PrivacyInfo.xcprivacy
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/local-maven-repo/host/exp/exponent/expo.modules.notifications/57.0.17/expo.modules.notifications-57.0.17-sources.jar b/node_modules/expo-notifications/local-maven-repo/host/exp/exponent/expo.modules.notifications/57.0.17/expo.modules.notifications-57.0.17-sources.jar
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/local-maven-repo/host/exp/exponent/expo.modules.notifications/57.0.17/expo.modules.notifications-57.0.17-sources.jar.md5 b/node_modules/expo-notifications/local-maven-repo/host/exp/exponent/expo.modules.notifications/57.0.17/expo.modules.notifications-57.0.17-sources.jar.md5
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/local-maven-repo/host/exp/exponent/expo.modules.notifications/57.0.17/expo.modules.notifications-57.0.17-sources.jar.sha1 b/node_modules/expo-notifications/local-maven-repo/host/exp/exponent/expo.modules.notifications/57.0.17/expo.modules.notifications-57.0.17-sources.jar.sha1
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/local-maven-repo/host/exp/exponent/expo.modules.notifications/57.0.17/expo.modules.notifications-57.0.17-sources.jar.sha256 b/node_modules/expo-notifications/local-maven-repo/host/exp/exponent/expo.modules.notifications/57.0.17/expo.modules.notifications-57.0.17-sources.jar.sha256
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/local-maven-repo/host/exp/exponent/expo.modules.notifications/57.0.17/expo.modules.notifications-57.0.17-sources.jar.sha512 b/node_modules/expo-notifications/local-maven-repo/host/exp/exponent/expo.modules.notifications/57.0.17/expo.modules.notifications-57.0.17-sources.jar.sha512
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/local-maven-repo/host/exp/exponent/expo.modules.notifications/57.0.17/expo.modules.notifications-57.0.17.aar b/node_modules/expo-notifications/local-maven-repo/host/exp/exponent/expo.modules.notifications/57.0.17/expo.modules.notifications-57.0.17.aar
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/local-maven-repo/host/exp/exponent/expo.modules.notifications/57.0.17/expo.modules.notifications-57.0.17.aar.md5 b/node_modules/expo-notifications/local-maven-repo/host/exp/exponent/expo.modules.notifications/57.0.17/expo.modules.notifications-57.0.17.aar.md5
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/local-maven-repo/host/exp/exponent/expo.modules.notifications/57.0.17/expo.modules.notifications-57.0.17.aar.sha1 b/node_modules/expo-notifications/local-maven-repo/host/exp/exponent/expo.modules.notifications/57.0.17/expo.modules.notifications-57.0.17.aar.sha1
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/local-maven-repo/host/exp/exponent/expo.modules.notifications/57.0.17/expo.modules.notifications-57.0.17.aar.sha256 b/node_modules/expo-notifications/local-maven-repo/host/exp/exponent/expo.modules.notifications/57.0.17/expo.modules.notifications-57.0.17.aar.sha256
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/local-maven-repo/host/exp/exponent/expo.modules.notifications/57.0.17/expo.modules.notifications-57.0.17.aar.sha512 b/node_modules/expo-notifications/local-maven-repo/host/exp/exponent/expo.modules.notifications/57.0.17/expo.modules.notifications-57.0.17.aar.sha512
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/local-maven-repo/host/exp/exponent/expo.modules.notifications/57.0.17/expo.modules.notifications-57.0.17.module b/node_modules/expo-notifications/local-maven-repo/host/exp/exponent/expo.modules.notifications/57.0.17/expo.modules.notifications-57.0.17.module
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/local-maven-repo/host/exp/exponent/expo.modules.notifications/57.0.17/expo.modules.notifications-57.0.17.module.md5 b/node_modules/expo-notifications/local-maven-repo/host/exp/exponent/expo.modules.notifications/57.0.17/expo.modules.notifications-57.0.17.module.md5
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/local-maven-repo/host/exp/exponent/expo.modules.notifications/57.0.17/expo.modules.notifications-57.0.17.module.sha1 b/node_modules/expo-notifications/local-maven-repo/host/exp/exponent/expo.modules.notifications/57.0.17/expo.modules.notifications-57.0.17.module.sha1
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/local-maven-repo/host/exp/exponent/expo.modules.notifications/57.0.17/expo.modules.notifications-57.0.17.module.sha256 b/node_modules/expo-notifications/local-maven-repo/host/exp/exponent/expo.modules.notifications/57.0.17/expo.modules.notifications-57.0.17.module.sha256
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/local-maven-repo/host/exp/exponent/expo.modules.notifications/57.0.17/expo.modules.notifications-57.0.17.module.sha512 b/node_modules/expo-notifications/local-maven-repo/host/exp/exponent/expo.modules.notifications/57.0.17/expo.modules.notifications-57.0.17.module.sha512
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/local-maven-repo/host/exp/exponent/expo.modules.notifications/57.0.17/expo.modules.notifications-57.0.17.pom b/node_modules/expo-notifications/local-maven-repo/host/exp/exponent/expo.modules.notifications/57.0.17/expo.modules.notifications-57.0.17.pom
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/local-maven-repo/host/exp/exponent/expo.modules.notifications/57.0.17/expo.modules.notifications-57.0.17.pom.md5 b/node_modules/expo-notifications/local-maven-repo/host/exp/exponent/expo.modules.notifications/57.0.17/expo.modules.notifications-57.0.17.pom.md5
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/local-maven-repo/host/exp/exponent/expo.modules.notifications/57.0.17/expo.modules.notifications-57.0.17.pom.sha1 b/node_modules/expo-notifications/local-maven-repo/host/exp/exponent/expo.modules.notifications/57.0.17/expo.modules.notifications-57.0.17.pom.sha1
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/local-maven-repo/host/exp/exponent/expo.modules.notifications/57.0.17/expo.modules.notifications-57.0.17.pom.sha256 b/node_modules/expo-notifications/local-maven-repo/host/exp/exponent/expo.modules.notifications/57.0.17/expo.modules.notifications-57.0.17.pom.sha256
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/local-maven-repo/host/exp/exponent/expo.modules.notifications/57.0.17/expo.modules.notifications-57.0.17.pom.sha512 b/node_modules/expo-notifications/local-maven-repo/host/exp/exponent/expo.modules.notifications/57.0.17/expo.modules.notifications-57.0.17.pom.sha512
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/local-maven-repo/host/exp/exponent/expo.modules.notifications/maven-metadata.xml b/node_modules/expo-notifications/local-maven-repo/host/exp/exponent/expo.modules.notifications/maven-metadata.xml
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/local-maven-repo/host/exp/exponent/expo.modules.notifications/maven-metadata.xml.md5 b/node_modules/expo-notifications/local-maven-repo/host/exp/exponent/expo.modules.notifications/maven-metadata.xml.md5
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/local-maven-repo/host/exp/exponent/expo.modules.notifications/maven-metadata.xml.sha1 b/node_modules/expo-notifications/local-maven-repo/host/exp/exponent/expo.modules.notifications/maven-metadata.xml.sha1
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/local-maven-repo/host/exp/exponent/expo.modules.notifications/maven-metadata.xml.sha256 b/node_modules/expo-notifications/local-maven-repo/host/exp/exponent/expo.modules.notifications/maven-metadata.xml.sha256
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/local-maven-repo/host/exp/exponent/expo.modules.notifications/maven-metadata.xml.sha512 b/node_modules/expo-notifications/local-maven-repo/host/exp/exponent/expo.modules.notifications/maven-metadata.xml.sha512
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/plugin/build/index.d.ts b/node_modules/expo-notifications/plugin/build/index.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/plugin/build/index.js b/node_modules/expo-notifications/plugin/build/index.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/plugin/build/withNotifications.d.ts b/node_modules/expo-notifications/plugin/build/withNotifications.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/plugin/build/withNotifications.js b/node_modules/expo-notifications/plugin/build/withNotifications.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/plugin/build/withNotificationsAndroid.d.ts b/node_modules/expo-notifications/plugin/build/withNotificationsAndroid.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/plugin/build/withNotificationsAndroid.js b/node_modules/expo-notifications/plugin/build/withNotificationsAndroid.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/plugin/build/withNotificationsIOS.d.ts b/node_modules/expo-notifications/plugin/build/withNotificationsIOS.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/plugin/build/withNotificationsIOS.js b/node_modules/expo-notifications/plugin/build/withNotificationsIOS.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/plugin/index.d.ts b/node_modules/expo-notifications/plugin/index.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/plugin/index.js b/node_modules/expo-notifications/plugin/index.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/plugin/jest.config.js b/node_modules/expo-notifications/plugin/jest.config.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/plugin/src/index.ts b/node_modules/expo-notifications/plugin/src/index.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/plugin/src/withNotifications.ts b/node_modules/expo-notifications/plugin/src/withNotifications.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/plugin/src/withNotificationsAndroid.ts b/node_modules/expo-notifications/plugin/src/withNotificationsAndroid.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/plugin/src/withNotificationsIOS.ts b/node_modules/expo-notifications/plugin/src/withNotificationsIOS.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/plugin/tsconfig.json b/node_modules/expo-notifications/plugin/tsconfig.json
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/plugin/tsconfig.tsbuildinfo b/node_modules/expo-notifications/plugin/tsconfig.tsbuildinfo
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/spm.config.json b/node_modules/expo-notifications/spm.config.json
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/BackgroundNotificationTasksModule.native.ts b/node_modules/expo-notifications/src/BackgroundNotificationTasksModule.native.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/BackgroundNotificationTasksModule.ts b/node_modules/expo-notifications/src/BackgroundNotificationTasksModule.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/BackgroundNotificationTasksModule.types.ts b/node_modules/expo-notifications/src/BackgroundNotificationTasksModule.types.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/BadgeModule.native.ts b/node_modules/expo-notifications/src/BadgeModule.native.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/BadgeModule.ts b/node_modules/expo-notifications/src/BadgeModule.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/BadgeModule.types.ts b/node_modules/expo-notifications/src/BadgeModule.types.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/BadgeModule.web.ts b/node_modules/expo-notifications/src/BadgeModule.web.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/DevicePushTokenAutoRegistration.fx.ts b/node_modules/expo-notifications/src/DevicePushTokenAutoRegistration.fx.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/NotificationCategoriesModule.native.ts b/node_modules/expo-notifications/src/NotificationCategoriesModule.native.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/NotificationCategoriesModule.ts b/node_modules/expo-notifications/src/NotificationCategoriesModule.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/NotificationCategoriesModule.types.ts b/node_modules/expo-notifications/src/NotificationCategoriesModule.types.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/NotificationChannelGroupManager.native.ts b/node_modules/expo-notifications/src/NotificationChannelGroupManager.native.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/NotificationChannelGroupManager.ts b/node_modules/expo-notifications/src/NotificationChannelGroupManager.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/NotificationChannelGroupManager.types.ts b/node_modules/expo-notifications/src/NotificationChannelGroupManager.types.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/NotificationChannelManager.native.ts b/node_modules/expo-notifications/src/NotificationChannelManager.native.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/NotificationChannelManager.ts b/node_modules/expo-notifications/src/NotificationChannelManager.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/NotificationChannelManager.types.ts b/node_modules/expo-notifications/src/NotificationChannelManager.types.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/NotificationPermissions.ts b/node_modules/expo-notifications/src/NotificationPermissions.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/NotificationPermissions.types.ts b/node_modules/expo-notifications/src/NotificationPermissions.types.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/NotificationPermissionsModule.native.ts b/node_modules/expo-notifications/src/NotificationPermissionsModule.native.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/NotificationPermissionsModule.ts b/node_modules/expo-notifications/src/NotificationPermissionsModule.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/NotificationPermissionsModule.types.ts b/node_modules/expo-notifications/src/NotificationPermissionsModule.types.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/NotificationPresenterModule.native.ts b/node_modules/expo-notifications/src/NotificationPresenterModule.native.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/NotificationPresenterModule.ts b/node_modules/expo-notifications/src/NotificationPresenterModule.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/NotificationPresenterModule.types.ts b/node_modules/expo-notifications/src/NotificationPresenterModule.types.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/NotificationScheduler.native.ts b/node_modules/expo-notifications/src/NotificationScheduler.native.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/NotificationScheduler.ts b/node_modules/expo-notifications/src/NotificationScheduler.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/NotificationScheduler.types.ts b/node_modules/expo-notifications/src/NotificationScheduler.types.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/Notifications.types.ts b/node_modules/expo-notifications/src/Notifications.types.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/NotificationsEmitter.ts b/node_modules/expo-notifications/src/NotificationsEmitter.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/NotificationsEmitterModule.native.ts b/node_modules/expo-notifications/src/NotificationsEmitterModule.native.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/NotificationsEmitterModule.ts b/node_modules/expo-notifications/src/NotificationsEmitterModule.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/NotificationsEmitterModule.types.ts b/node_modules/expo-notifications/src/NotificationsEmitterModule.types.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/NotificationsHandler.ts b/node_modules/expo-notifications/src/NotificationsHandler.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/NotificationsHandlerModule.native.ts b/node_modules/expo-notifications/src/NotificationsHandlerModule.native.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/NotificationsHandlerModule.ts b/node_modules/expo-notifications/src/NotificationsHandlerModule.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/NotificationsHandlerModule.types.ts b/node_modules/expo-notifications/src/NotificationsHandlerModule.types.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/PushTokenManager.native.ts b/node_modules/expo-notifications/src/PushTokenManager.native.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/PushTokenManager.ts b/node_modules/expo-notifications/src/PushTokenManager.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/PushTokenManager.types.ts b/node_modules/expo-notifications/src/PushTokenManager.types.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/ServerRegistrationModule.native.ts b/node_modules/expo-notifications/src/ServerRegistrationModule.native.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/ServerRegistrationModule.ts b/node_modules/expo-notifications/src/ServerRegistrationModule.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/ServerRegistrationModule.types.ts b/node_modules/expo-notifications/src/ServerRegistrationModule.types.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/ServerRegistrationModule.web.ts b/node_modules/expo-notifications/src/ServerRegistrationModule.web.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/TokenEmitter.ts b/node_modules/expo-notifications/src/TokenEmitter.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/Tokens.types.ts b/node_modules/expo-notifications/src/Tokens.types.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/TopicSubscriptionModule.android.ts b/node_modules/expo-notifications/src/TopicSubscriptionModule.android.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/TopicSubscriptionModule.ts b/node_modules/expo-notifications/src/TopicSubscriptionModule.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/TopicSubscriptionModule.types.ts b/node_modules/expo-notifications/src/TopicSubscriptionModule.types.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/cancelAllScheduledNotificationsAsync.ts b/node_modules/expo-notifications/src/cancelAllScheduledNotificationsAsync.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/cancelScheduledNotificationAsync.ts b/node_modules/expo-notifications/src/cancelScheduledNotificationAsync.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/deleteNotificationCategoryAsync.ts b/node_modules/expo-notifications/src/deleteNotificationCategoryAsync.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/deleteNotificationChannelAsync.android.ts b/node_modules/expo-notifications/src/deleteNotificationChannelAsync.android.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/deleteNotificationChannelAsync.ts b/node_modules/expo-notifications/src/deleteNotificationChannelAsync.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/deleteNotificationChannelGroupAsync.android.ts b/node_modules/expo-notifications/src/deleteNotificationChannelGroupAsync.android.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/deleteNotificationChannelGroupAsync.ts b/node_modules/expo-notifications/src/deleteNotificationChannelGroupAsync.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/dismissAllNotificationsAsync.ts b/node_modules/expo-notifications/src/dismissAllNotificationsAsync.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/dismissNotificationAsync.ts b/node_modules/expo-notifications/src/dismissNotificationAsync.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/getAllScheduledNotificationsAsync.ts b/node_modules/expo-notifications/src/getAllScheduledNotificationsAsync.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/getBadgeCountAsync.ts b/node_modules/expo-notifications/src/getBadgeCountAsync.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/getDevicePushTokenAsync.ts b/node_modules/expo-notifications/src/getDevicePushTokenAsync.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/getDevicePushTokenAsync.web.ts b/node_modules/expo-notifications/src/getDevicePushTokenAsync.web.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/getExpoPushTokenAsync.ts b/node_modules/expo-notifications/src/getExpoPushTokenAsync.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/getNextTriggerDateAsync.ts b/node_modules/expo-notifications/src/getNextTriggerDateAsync.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/getNotificationCategoriesAsync.ts b/node_modules/expo-notifications/src/getNotificationCategoriesAsync.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/getNotificationChannelAsync.android.ts b/node_modules/expo-notifications/src/getNotificationChannelAsync.android.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/getNotificationChannelAsync.ts b/node_modules/expo-notifications/src/getNotificationChannelAsync.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/getNotificationChannelGroupAsync.android.ts b/node_modules/expo-notifications/src/getNotificationChannelGroupAsync.android.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/getNotificationChannelGroupAsync.ts b/node_modules/expo-notifications/src/getNotificationChannelGroupAsync.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/getNotificationChannelGroupsAsync.android.ts b/node_modules/expo-notifications/src/getNotificationChannelGroupsAsync.android.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/getNotificationChannelGroupsAsync.ts b/node_modules/expo-notifications/src/getNotificationChannelGroupsAsync.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/getNotificationChannelsAsync.android.ts b/node_modules/expo-notifications/src/getNotificationChannelsAsync.android.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/getNotificationChannelsAsync.ts b/node_modules/expo-notifications/src/getNotificationChannelsAsync.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/getPresentedNotificationsAsync.ts b/node_modules/expo-notifications/src/getPresentedNotificationsAsync.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/hasValidTriggerObject.ts b/node_modules/expo-notifications/src/hasValidTriggerObject.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/index.ts b/node_modules/expo-notifications/src/index.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/registerTaskAsync.ts b/node_modules/expo-notifications/src/registerTaskAsync.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/scheduleNotificationAsync.ts b/node_modules/expo-notifications/src/scheduleNotificationAsync.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/setBadgeCountAsync.ts b/node_modules/expo-notifications/src/setBadgeCountAsync.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/setNotificationCategoryAsync.ts b/node_modules/expo-notifications/src/setNotificationCategoryAsync.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/setNotificationChannelAsync.android.ts b/node_modules/expo-notifications/src/setNotificationChannelAsync.android.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/setNotificationChannelAsync.ts b/node_modules/expo-notifications/src/setNotificationChannelAsync.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/setNotificationChannelGroupAsync.android.ts b/node_modules/expo-notifications/src/setNotificationChannelGroupAsync.android.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/setNotificationChannelGroupAsync.ts b/node_modules/expo-notifications/src/setNotificationChannelGroupAsync.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/topicSubscription.ts b/node_modules/expo-notifications/src/topicSubscription.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/unregisterForNotificationsAsync.ts b/node_modules/expo-notifications/src/unregisterForNotificationsAsync.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/unregisterTaskAsync.ts b/node_modules/expo-notifications/src/unregisterTaskAsync.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/useLastNotificationResponse.ts b/node_modules/expo-notifications/src/useLastNotificationResponse.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/utils/backoff.ts b/node_modules/expo-notifications/src/utils/backoff.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/utils/mapNotificationResponse.ts b/node_modules/expo-notifications/src/utils/mapNotificationResponse.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/utils/updateDevicePushTokenAsync.ts b/node_modules/expo-notifications/src/utils/updateDevicePushTokenAsync.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/expo-notifications/src/warnOfExpoGoPushUsage.ts b/node_modules/expo-notifications/src/warnOfExpoGoPushUsage.ts
+old mode 100644
+new mode 100755
+index c6883b3..ae382b8
+--- a/node_modules/expo-notifications/src/warnOfExpoGoPushUsage.ts
++++ b/node_modules/expo-notifications/src/warnOfExpoGoPushUsage.ts
+@@ -8,7 +8,8 @@ export const warnOfExpoGoPushUsage = () => {
+     const message = `expo-notifications: Android Push notifications (remote notifications) functionality provided by expo-notifications was removed from Expo Go with the release of SDK 53. Use a development build instead of Expo Go. Learn more at https://docs.expo.dev/develop/development-builds/introduction/.`;
+ 
+     if (Platform.OS === 'android') {
+-      throw new Error(message);
++      didWarn = true;
++      console.warn(message);
+     } else if (__DEV__) {
+       didWarn = true;
+       console.warn(message);
+diff --git a/node_modules/expo-notifications/tsconfig.json b/node_modules/expo-notifications/tsconfig.json
+old mode 100644
+new mode 100755
