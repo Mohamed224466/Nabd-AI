@@ -24,7 +24,11 @@
  * @property {string} notes               - optional instructions
  * @property {boolean} archived           - hidden from Today when true
  * @property {string} createdAt           - ISO datetime
+ * @property {string} profileId           - owning Profile id (defaults to the default profile)
+ * @property {string|null} imageUri       - local photo of the medication (null when none)
  */
+
+import { DEFAULT_PROFILE_ID } from './Profile';
 
 export const MEDICATION_FORMS = ['أقراص', 'كبسولات', 'شراب', 'حقن', 'نقط', 'بودرة', 'بخاخ', 'مرهم', 'أخرى'];
 
@@ -128,6 +132,8 @@ export function createMedication(partial = {}) {
     notes: partial.notes || '',
     archived: partial.archived ?? false,
     createdAt: partial.createdAt || new Date().toISOString(),
+    profileId: partial.profileId || DEFAULT_PROFILE_ID,
+    imageUri: partial.imageUri || null,
   };
   base.mealTime = deriveMealTime(base);
   return base;

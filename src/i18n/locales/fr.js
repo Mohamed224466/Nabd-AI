@@ -4,6 +4,10 @@
 export default {
   'app.name': 'Rappel de médicaments',
 
+  'error.title': 'Une erreur est survenue',
+  'error.body': "L'application a rencontré une erreur inattendue.",
+  'error.retry': 'Réessayer',
+
   'time.am': 'AM',
   'time.pm': 'PM',
 

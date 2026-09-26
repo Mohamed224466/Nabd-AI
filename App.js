@@ -5,10 +5,12 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { Platform } from 'react-native';
+import { Platform, useEffect, useState, View } from 'react-native';
 
 import { ThemeProvider, useTheme } from './src/context/ThemeContext';
 import { I18nProvider, useI18n } from './src/i18n';
+import { hasCompletedOnboarding } from './src/services/StorageService';
+import ErrorBoundary from './src/components/ErrorBoundary';
 
 import HomeScreen from './src/screens/HomeScreen';
 import VitalsScreen from './src/screens/VitalsScreen';
@@ -16,6 +18,7 @@ import ArchiveScreen from './src/screens/ArchiveScreen';
 import DoctorNotesScreen from './src/screens/DoctorNotesScreen';
 import AddMedicationScreen from './src/screens/AddMedicationScreen';
 import AlarmScreen from './src/screens/AlarmScreen';
+import OnboardingScreen from './src/screens/OnboardingScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
 
 const Tab = createBottomTabNavigator();
@@ -144,12 +147,52 @@ function RootNavigator() {
 /* App                                                                        */
 /* -------------------------------------------------------------------------- */
 
+/* -------------------------------------------------------------------------- */
+/* Onboarding gate                                                             */
+/* -------------------------------------------------------------------------- */
+
+// Must stay inside the providers (the screen needs their hooks) and outside
+// NavigationContainer (onboarding is not a navigation screen).
+function AppContent() {
+  const { theme } = useTheme();
+  const [onboarded, setOnboarded] = useState(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    hasCompletedOnboarding()
+      .then((done) => {
+        if (!cancelled) setOnboarded(done);
+      })
+      .catch((error) => {
+        // Never let a storage failure strand the app on the blank loading
+        // view: fall through to onboarding, which is the safe default.
+        console.warn('[App] could not read onboarding state', error);
+        if (!cancelled) setOnboarded(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  if (onboarded === null) {
+    return <View style={{ flex: 1, backgroundColor: theme.background }} />;
+  }
+
+  if (!onboarded) {
+    return <OnboardingScreen onComplete={() => setOnboarded(true)} />;
+  }
+
+  return <RootNavigator />;
+}
+
 export default function App() {
   return (
     <SafeAreaProvider>
       <ThemeProvider>
         <I18nProvider>
-          <RootNavigator />
+          <ErrorBoundary>
+            <AppContent />
+          </ErrorBoundary>
         </I18nProvider>
       </ThemeProvider>
     </SafeAreaProvider>

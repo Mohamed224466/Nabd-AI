@@ -1,6 +1,9 @@
 import Notifications from './SafeNotifications';
 import { isRunningInExpoGo } from 'expo';
 import { Platform } from 'react-native';
+import { getAlarmSound, isCustomSoundId, DEFAULT_ALARM_SOUND_ID } from '../constants/AlarmSounds';
+import { getAlarmSoundPref, getCustomSounds } from './StorageService';
+import { mediaFileExists } from './MediaService';
 
 /**
  * NotificationService — wraps expo-notifications for LOCAL reminders only.
@@ -38,23 +41,90 @@ try {
   console.warn('[NotificationService] setNotificationHandler failed', error);
 }
 
+/** Legacy default channel id, kept for anything still referencing it in app.json. */
 export const NotificationChannelId = 'medication-reminders';
 
-/** Create the Android channel (Android 8+). Safe to call on every launch. */
-export async function ensureAndroidChannel() {
-  if (Platform.OS !== 'android') return;
+/** Interrupt pattern: two 500 ms buzzes separated by a 250 ms gap. */
+export const ALARM_VIBRATION_PATTERN = [0, 500, 250, 500];
+
+/**
+ * Create (or refresh) the Android channel that backs one alarm tone.
+ *
+ * Android freezes a channel's sound, importance and vibration pattern at
+ * creation time, so a tone can never be swapped in-place — a fresh channel id
+ * is required. `setNotificationChannelAsync` is therefore called for the tone
+ * that is about to be used, and it is safe (and cheap) to repeat on every
+ * launch because Android ignores re-creations with identical settings.
+ */
+export async function ensureAndroidChannel(soundId) {
+  if (Platform.OS !== 'android') return null;
+  // Android binds a channel's sound to packaged res/raw at creation time, so a
+  // runtime-imported file cannot back a channel: custom tones use the default
+  // preset's channel here and play in-app via getSelectedAlarmSource().
+  const sound = isCustomSoundId(soundId)
+    ? getAlarmSound(DEFAULT_ALARM_SOUND_ID)
+    : getAlarmSound(soundId);
+  if (!sound) return null;
   try {
-    await Notifications.setNotificationChannelAsync(NotificationChannelId, {
-      name: 'تذكيرات الأدوية',
-      importance: Notifications.AndroidImportance.HIGH,
-      vibrationPattern: [0, 250, 250, 250],
-      lightColor: '#38BDF8',
-      sound: 'default',
+    return await Notifications.setNotificationChannelAsync(sound.channelId, {
+      name: 'تنبيه الدواء',
+      importance: Notifications.AndroidImportance.MAX,
+      vibrationPattern: ALARM_VIBRATION_PATTERN,
+      enableVibrate: true,
+      lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC,
+      bypassDnd: true,
+      sound: sound.resourceName,
+      audioAttributes: {
+        usage: Notifications.AndroidAudioUsage.ALARM,
+        contentType: Notifications.AndroidAudioContentType.SONIFICATION,
+        flags: {
+          enforceAudibility: true,
+          requestHardwareAudioVideoSynchronization: false,
+        },
+      },
     });
   } catch (error) {
     if (isExpoGo) warnIfExpoGo('ensureAndroidChannel', error);
     else console.warn('[NotificationService] setNotificationChannelAsync failed', error);
+    return null;
   }
+}
+
+/**
+ * Ensure the channel for the user's current tone, returning the channel id to
+ * attach to notifications. Falls back to the default tone when the stored
+ * preference is missing or corrupt.
+ */
+export async function ensureActiveAlarmChannel() {
+  const soundId = await getAlarmSoundPref();
+  const sound = getAlarmSound(soundId);
+  await ensureAndroidChannel(sound.id);
+  return sound.channelId;
+}
+
+/**
+ * Resolve the selected tone into an `expo-audio` source so in-app playback
+ * covers imported tones as well as bundled presets. A custom tone whose file
+ * was removed outside the app degrades to the default preset.
+ */
+export async function getSelectedAlarmSource() {
+  const soundId = await getAlarmSoundPref();
+
+  if (isCustomSoundId(soundId)) {
+    const custom = (await getCustomSounds()).find((s) => s.id === soundId);
+    if (custom && mediaFileExists(custom.uri)) {
+      return { id: custom.id, name: custom.name, labelKey: null, source: { uri: custom.uri }, isCustom: true };
+    }
+  }
+
+  const preset = getAlarmSound(soundId);
+  return {
+    id: preset.id,
+    name: null,
+    labelKey: preset.labelKey,
+    source: preset.file,
+    isCustom: false,
+  };
 }
 
 /** Whether the app currently has permission to send notifications. */
@@ -91,12 +161,13 @@ export async function requestPermissions() {
  */
 export async function scheduleDailyReminder({ title, body, hour, minute, sound = true }) {
   try {
-    await ensureAndroidChannel();
+    const channelId = await ensureActiveAlarmChannel();
     const id = await Notifications.scheduleNotificationAsync({
       content: {
         title,
         body,
         sound,
+        channelId,
         data: { type: 'medication-reminder' },
       },
       trigger: {
@@ -127,12 +198,13 @@ export async function scheduleDailyReminder({ title, body, hour, minute, sound =
  */
 export async function scheduleDelayedNotification({ title, body, minutes = 0, data = {}, sound = true }) {
   try {
-    await ensureAndroidChannel();
+    const channelId = await ensureActiveAlarmChannel();
     const id = await Notifications.scheduleNotificationAsync({
       content: {
         title,
         body,
         sound,
+        channelId,
         data,
       },
       trigger: {
@@ -147,6 +219,25 @@ export async function scheduleDelayedNotification({ title, body, minutes = 0, da
     else console.warn('[NotificationService] scheduleDelayedNotification failed', error);
     return null;
   }
+}
+
+/**
+ * Fire a full-strength alarm `delaySeconds` from now on the user's active tone,
+ * so the sound, vibration and lock-screen behaviour can be verified on-device.
+ *
+ * @param {Object} [options]
+ * @param {string} [options.title]
+ * @param {string} [options.body]
+ * @param {number} [options.delaySeconds] - countdown before it fires (default 5)
+ * @returns {Promise<string|null>} the scheduled notification id (or null on failure)
+ */
+export async function testAlarmNow({ title, body, delaySeconds = 5 } = {}) {
+  return scheduleDelayedNotification({
+    title: title ?? 'تذكير الدواء — تجربة',
+    body: body ?? 'هذا تنبيه تجريبي. سيتكرر كلجرس المنبه الحقيقي.',
+    minutes: delaySeconds / 60,
+    data: { type: 'medication-reminder', testAlarm: true },
+  });
 }
 
 /** Cancel a single previously scheduled reminder by its notification id. */
@@ -197,10 +288,13 @@ export function formatReminderTime(hour, minute) {
 const NotificationService = {
   NotificationChannelId,
   ensureAndroidChannel,
+  ensureActiveAlarmChannel,
+  getSelectedAlarmSource,
   hasPermissions,
   requestPermissions,
   scheduleDailyReminder,
   scheduleDelayedNotification,
+  testAlarmNow,
   cancelReminder,
   cancelReminders,
   cancelAllReminders,

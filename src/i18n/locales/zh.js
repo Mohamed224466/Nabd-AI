@@ -4,6 +4,10 @@
 export default {
   'app.name': '用药提醒',
 
+  'error.title': '出错了',
+  'error.body': '应用遇到了意外错误。',
+  'error.retry': '重试',
+
   'time.am': '上午',
   'time.pm': '下午',
 

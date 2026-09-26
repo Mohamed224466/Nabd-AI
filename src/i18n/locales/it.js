@@ -4,6 +4,10 @@
 export default {
   'app.name': 'Promemoria farmaci',
 
+  'error.title': 'Qualcosa è andato storto',
+  'error.body': "L'app ha riscontrato un errore imprevisto.",
+  'error.retry': 'Riprova',
+
   'time.am': 'AM',
   'time.pm': 'PM',
 

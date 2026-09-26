@@ -4,6 +4,10 @@
 export default {
   'app.name': 'Medikamenten-Erinnerung',
 
+  'error.title': 'Etwas ist schiefgelaufen',
+  'error.body': 'Die App hat einen unerwarteten Fehler festgestellt.',
+  'error.retry': 'Erneut versuchen',
+
   'time.am': 'AM',
   'time.pm': 'PM',
 

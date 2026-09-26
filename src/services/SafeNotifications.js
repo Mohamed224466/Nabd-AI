@@ -34,7 +34,10 @@ function mockNotificationId() {
 const expoGoFallback = {
   setNotificationHandler: () => {},
   setNotificationChannelAsync: async () => null,
-  AndroidImportance: { HIGH: 5 },
+  AndroidImportance: { MAX: 7, HIGH: 6, DEFAULT: 5 },
+  AndroidAudioUsage: { ALARM: 4, NOTIFICATION: 5, MEDIA: 1 },
+  AndroidAudioContentType: { SONIFICATION: 4, MUSIC: 2, SPEECH: 1 },
+  AndroidNotificationVisibility: { PUBLIC: 1, PRIVATE: 2, SECRET: 3, UNKNOWN: 0 },
   IosAuthorizationStatus: { PROVISIONAL: 1 },
   scheduleNotificationAsync: async (request) => {
     const { title, body } = request?.content ?? {};

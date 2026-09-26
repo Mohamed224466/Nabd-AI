@@ -1,6 +1,17 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createDoseLog, DOSE_STATUSES } from '../types/DoseLog';
 import { MEDICATION_STATUSES, parseTimeToMinutes, todayDateString } from '../types/Medication';
+import {
+  DEFAULT_PROFILE_ID,
+  createDefaultProfile,
+  createProfile,
+  normalizeProfile,
+} from '../types/Profile';
+import {
+  DEFAULT_ALARM_SOUND_ID,
+  isCustomSoundId,
+  isValidAlarmSoundId,
+} from '../constants/AlarmSounds';
 
 /**
  * StorageService — thin typed wrapper around AsyncStorage.
@@ -13,6 +24,13 @@ export const StorageKeys = {
   vitals: 'medreminder.vitals',
   labTests: 'medreminder.labTests',
   settings: 'medreminder.settings',
+  // The chosen alarm tone lives under its own top-level key rather than inside
+  // `settings` because NotificationService reads it on cold start, before the
+  // settings blob has necessarily been hydrated by the React tree.
+  userAlarmSound: '@user_alarm_sound',
+  customSounds: '@medreminder_custom_sounds',
+  profiles: '@medreminder_profiles',
+  hasCompletedOnboarding: '@has_completed_onboarding',
 };
 
 const NAMESPACE = 'medreminder';
@@ -66,8 +84,21 @@ export async function writeJSON(key, value) {
 /* ------------------------------ Medications ------------------------------ */
 
 export async function getMedications() {
-  const list = await readJSON(StorageKeys.medications, []);
-  return Array.isArray(list) ? list : [];
+  const stored = await readJSON(StorageKeys.medications, []);
+  if (!Array.isArray(stored)) return [];
+
+  // Backfill owner for pre-profiles records; writes here so it settles to a
+  // cheap no-op on later reads.
+  let changed = false;
+  const list = stored.map((med) => {
+    if (med && !med.profileId) {
+      changed = true;
+      return { ...med, profileId: DEFAULT_PROFILE_ID };
+    }
+    return med;
+  });
+  if (changed) await writeJSON(StorageKeys.medications, list);
+  return list;
 }
 
 export async function saveMedication(medication) {
@@ -245,6 +276,133 @@ export async function saveSettings(patch) {
   return next;
 }
 
+/* ----------------------------- Alarm sound -------------------------------- */
+
+/**
+ * The tone id the user picked, or the default when unset/unrecognised.
+ * Kept as a plain string so a stale id from a removed tone can never throw.
+ */
+export async function getAlarmSoundPref() {
+  const raw = await getItem(StorageKeys.userAlarmSound);
+  if (isValidAlarmSoundId(raw)) return raw;
+  // A custom id is only honoured while its file is still registered.
+  if (isCustomSoundId(raw) && (await getCustomSounds()).some((s) => s.id === raw)) return raw;
+  return DEFAULT_ALARM_SOUND_ID;
+}
+
+/** Persist the user's tone choice. Ignores unknown ids. */
+export async function setAlarmSoundPref(soundId) {
+  if (isCustomSoundId(soundId)) {
+    if (!(await getCustomSounds()).some((s) => s.id === soundId)) return DEFAULT_ALARM_SOUND_ID;
+    await setItem(StorageKeys.userAlarmSound, soundId);
+    return soundId;
+  }
+  if (!isValidAlarmSoundId(soundId)) return DEFAULT_ALARM_SOUND_ID;
+  await setItem(StorageKeys.userAlarmSound, soundId);
+  return soundId;
+}
+
+/* ----------------------------- Custom sounds ------------------------------ */
+
+export async function getCustomSounds() {
+  const list = await readJSON(StorageKeys.customSounds, []);
+  return Array.isArray(list) ? list.filter((s) => s && s.id && s.uri) : [];
+}
+
+export async function addCustomSound(sound) {
+  if (!sound?.id || !sound?.uri) return null;
+  const list = await getCustomSounds();
+  list.push({ id: sound.id, name: sound.name || sound.id, uri: sound.uri });
+  await writeJSON(StorageKeys.customSounds, list);
+  return list[list.length - 1];
+}
+
+export async function deleteCustomSound(id) {
+  const list = await getCustomSounds();
+  const remaining = list.filter((s) => s.id !== id);
+  if (remaining.length === list.length) return false;
+  await writeJSON(StorageKeys.customSounds, remaining);
+  return true;
+}
+
+/* -------------------------------- Profiles -------------------------------- */
+
+export async function getProfiles() {
+  const list = await readJSON(StorageKeys.profiles, []);
+  const valid = Array.isArray(list) ? list.map(normalizeProfile) : [];
+  const hasDefault = valid.some((p) => p.isDefault);
+  const result = hasDefault ? valid : [createDefaultProfile(), ...valid];
+  if (!hasDefault) await writeJSON(StorageKeys.profiles, result);
+  return result;
+}
+
+export async function getDefaultProfile() {
+  const profiles = await getProfiles();
+  return profiles.find((p) => p.isDefault) || profiles[0];
+}
+
+/** Create a profile. Blank names are rejected. */
+export async function saveProfile(name) {
+  const trimmed = String(name || '').trim();
+  if (!trimmed) return null;
+  const profiles = await getProfiles();
+  const profile = createProfile(trimmed);
+  profiles.push(profile);
+  await writeJSON(StorageKeys.profiles, profiles);
+  return profile;
+}
+
+export async function renameProfile(id, name) {
+  const trimmed = String(name || '').trim();
+  if (!id || !trimmed) return null;
+  const profiles = await getProfiles();
+  const target = profiles.find((p) => p.id === id);
+  if (!target) return null;
+  target.name = trimmed;
+  await writeJSON(StorageKeys.profiles, profiles);
+  return target;
+}
+
+/** Deleting a profile re-homes its medications on the default profile. */
+export async function deleteProfile(id) {
+  const profiles = await getProfiles();
+  const target = profiles.find((p) => p.id === id);
+  if (!target || target.isDefault) return false;
+
+  await writeJSON(
+    StorageKeys.profiles,
+    profiles.filter((p) => p.id !== id)
+  );
+
+  const meds = await getMedications();
+  const reassigned = meds.map((med) =>
+    med.profileId === id ? { ...med, profileId: DEFAULT_PROFILE_ID } : med
+  );
+  if (reassigned.some((med, i) => med !== meds[i])) {
+    await writeJSON(StorageKeys.medications, reassigned);
+  }
+  return true;
+}
+
+/* ------------------------------- Onboarding ------------------------------- */
+
+export async function hasCompletedOnboarding() {
+  return (await getItem(StorageKeys.hasCompletedOnboarding)) === 'true';
+}
+
+/** Persist the first profile name, then never show onboarding again. */
+export async function completeOnboarding(profileName) {
+  const trimmed = String(profileName || '').trim();
+  if (trimmed) {
+    const profiles = await getProfiles();
+    const target = profiles.find((p) => p.isDefault);
+    if (target) target.name = trimmed;
+    await writeJSON(StorageKeys.profiles, profiles);
+  }
+  await setItem(StorageKeys.hasCompletedOnboarding, 'true');
+  return true;
+}
+
 /* --------------------------------- Debug --------------------------------- */
 
 /** Wipe every key managed by this app. Useful for dev / "reset app data". */
@@ -281,6 +439,18 @@ const StorageService = {
   deleteLabTest,
   getSettings,
   saveSettings,
+  getAlarmSoundPref,
+  setAlarmSoundPref,
+  getCustomSounds,
+  addCustomSound,
+  deleteCustomSound,
+  getProfiles,
+  getDefaultProfile,
+  saveProfile,
+  renameProfile,
+  deleteProfile,
+  hasCompletedOnboarding,
+  completeOnboarding,
   clearAll,
 };
 

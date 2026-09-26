@@ -11,7 +11,27 @@
         "expo-notifications",
         {
           "color": "#6750A4",
-          "defaultChannel": "medication-reminders"
+          "defaultChannel": "medication-reminders",
+          "sounds": [
+            "./assets/sounds/calm_chime.wav",
+            "./assets/sounds/classic_digital.wav",
+            "./assets/sounds/gentle_alert.wav",
+            "./assets/sounds/radar_pulse.wav",
+            "./assets/sounds/soft_bells.wav"
+          ]
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "يستخدم التطبيق صور الأدوية للتعرف عليها بصرياً في شاشة التنبيه. الصور تُحفظ على جهازك فقط.",
+          "cameraPermission": "يستخدم التطبيق الكاميرا لالتقاط صورة الدواء لتوثيقه والتعرف عليه في التنبيهات. الصور تُحفظ على جهازك فقط."
+        }
+      ],
+      [
+        "expo-document-picker",
+        {
+          "iCloudContainerEnvironment": "Production"
         }
       ],
       "expo-audio",
@@ -26,10 +46,27 @@
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
-      }
+      },
+      "permissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+        "android.permission.SCHEDULE_EXACT_ALARM",
+        "android.permission.USE_EXACT_ALARM",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.VIBRATE",
+        "android.permission.WAKE_LOCK"
+      ],
+      "package": "com.mohamedibrahim224466.MedReminder"
     },
     "web": {
       "favicon": "./assets/favicon.png"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "48899d4b-762c-45d4-a008-da58352d4b13"
+      }
     }
   }
 }

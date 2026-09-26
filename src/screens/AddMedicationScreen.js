@@ -1,20 +1,23 @@
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Platform, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Image, Platform, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import DateTimePicker from '@react-native-community/datetimepicker';
+import * as ImagePicker from 'expo-image-picker';
 import { useTheme } from '../context/ThemeContext';
 import { useI18n, formatTimeLabel } from '../i18n';
 import { Layout } from '../constants/Layout';
 import Panel from '../components/Panel';
 import AppButton from '../components/AppButton';
 import { createMedication, FOOD_RELATIONS, MEDICATION_FORMS } from '../types';
+import { DEFAULT_PROFILE_ID } from '../types/Profile';
 import {
   cancelReminders,
   requestPermissions,
   scheduleDailyReminder,
 } from '../services/NotificationService';
-import { saveMedication } from '../services/StorageService';
+import { deleteMediaFile, persistPickedImage } from '../services/MediaService';
+import { getProfiles, saveMedication } from '../services/StorageService';
 
 const RELATION_ICONS = {
   before_meal: 'coffee-outline',
@@ -104,6 +107,24 @@ export default function AddMedicationScreen() {
   const [nameError, setNameError] = useState(false);
   const [focusedInput, setFocusedInput] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [imageUri, setImageUri] = useState(null);
+  const [photoError, setPhotoError] = useState(null);
+  const [profiles, setProfiles] = useState([]);
+  const [profileId, setProfileId] = useState(DEFAULT_PROFILE_ID);
+
+  useEffect(() => {
+    let cancelled = false;
+    getProfiles().then((list) => {
+      if (cancelled) return;
+      setProfiles(list);
+      setProfileId((current) =>
+        list.some((p) => p.id === current) ? current : DEFAULT_PROFILE_ID
+      );
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     if (!editing) return;
@@ -120,7 +141,57 @@ export default function AddMedicationScreen() {
     setMealDurationMins(editing.mealDurationMins ?? 25);
     setMealExtendMins(editing.mealExtendMins ?? 10);
     setPostMealWaitMins(editing.postMealWaitMins ?? 15);
+    setImageUri(editing.imageUri || null);
+    if (editing.profileId) setProfileId(editing.profileId);
   }, [editing]);
+
+  async function applyPickedImage(pickedUri) {
+    setPhotoError(null);
+    const previous = imageUri;
+    const persisted = await persistPickedImage(pickedUri);
+    if (!persisted) {
+      setPhotoError('photo.failed');
+      return;
+    }
+    setImageUri(persisted);
+    if (previous) deleteMediaFile(previous);
+  }
+
+  async function handleTakePhoto() {
+    const permission = await ImagePicker.requestCameraPermissionsAsync();
+    if (!permission.granted) {
+      setPhotoError('photo.permissionDenied');
+      return;
+    }
+    const result = await ImagePicker.launchCameraAsync({
+      quality: 0.5,
+      allowsEditing: true,
+      aspect: [1, 1],
+    });
+    if (result.canceled) return;
+    await applyPickedImage(result.assets[0].uri);
+  }
+
+  async function handlePickFromGallery() {
+    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!permission.granted) {
+      setPhotoError('photo.permissionDenied');
+      return;
+    }
+    const result = await ImagePicker.launchImageLibraryAsync({
+      quality: 0.5,
+      allowsEditing: true,
+      aspect: [1, 1],
+    });
+    if (result.canceled) return;
+    await applyPickedImage(result.assets[0].uri);
+  }
+
+  function handleRemovePhoto() {
+    if (imageUri) deleteMediaFile(imageUri);
+    setImageUri(null);
+    setPhotoError(null);
+  }
 
   const doseTime = `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
 
@@ -149,6 +220,8 @@ export default function AddMedicationScreen() {
         mealDurationMins,
         mealExtendMins,
         postMealWaitMins,
+        profileId,
+        imageUri,
       });
       await saveMedication(medication);
 
@@ -262,6 +335,116 @@ export default function AddMedicationScreen() {
               );
             })}
           </View>
+        </View>
+
+        <View style={styles.section}>
+          <FieldLabel text={t('profile.owner')} />
+          <View style={styles.chipWrap}>
+            {profiles.map((item) => {
+              const selected = profileId === item.id;
+              return (
+                <Pressable
+                  key={item.id}
+                  onPress={() => setProfileId(item.id)}
+                  style={[
+                    styles.chip,
+                    {
+                      backgroundColor: selected ? theme.primaryContainer : theme.surface,
+                      borderColor: selected ? theme.primary : theme.outlineVariant,
+                    },
+                  ]}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected }}
+                >
+                  {item.isDefault ? (
+                    <View style={[styles.chipDot, { backgroundColor: theme.primary }]} />
+                  ) : null}
+                  <Text
+                    style={[
+                      styles.chipLabel,
+                      { color: selected ? theme.onPrimaryContainer : theme.onSurfaceVariant },
+                    ]}
+                  >
+                    {item.name}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
+
+        <View style={styles.section}>
+          <FieldLabel text={t('photo.sectionTitle')} />
+
+          {imageUri ? (
+            <View style={styles.photoRow}>
+              <Image
+                source={{ uri: imageUri }}
+                style={styles.photoPreview}
+                resizeMode="cover"
+                accessibilityRole="image"
+                accessibilityLabel={t('photo.sectionTitle')}
+              />
+              <View style={styles.photoActions}>
+                <AppButton
+                  variant="secondary"
+                  small
+                  icon="camera-outline"
+                  label={t('photo.changePhoto')}
+                  onPress={handleTakePhoto}
+                  style={styles.photoButton}
+                />
+                <AppButton
+                  variant="neutral"
+                  small
+                  icon="trash-can-outline"
+                  label={t('photo.removePhoto')}
+                  onPress={handleRemovePhoto}
+                  style={styles.photoButton}
+                />
+              </View>
+            </View>
+          ) : (
+            <Pressable
+              onPress={handleTakePhoto}
+              style={[styles.photoEmpty, { borderColor: theme.outlineVariant }]}
+              accessibilityRole="button"
+              accessibilityLabel={t('photo.takePhoto')}
+            >
+              <MaterialCommunityIcons
+                name="image-plus"
+                size={Layout.iconLg}
+                color={theme.primary}
+              />
+            </Pressable>
+          )}
+
+          <View style={styles.photoButtons}>
+            <AppButton
+              variant="primary"
+              small
+              icon="camera-outline"
+              label={t('photo.takePhoto')}
+              onPress={handleTakePhoto}
+              style={styles.photoButton}
+            />
+            <AppButton
+              variant="secondary"
+              small
+              icon="image-multiple-outline"
+              label={t('photo.chooseFromGallery')}
+              onPress={handlePickFromGallery}
+              style={styles.photoButton}
+            />
+          </View>
+
+          {photoError ? (
+            <Text style={[styles.errorText, { color: theme.error }]}>{t(photoError)}</Text>
+          ) : (
+            <Text style={[styles.photoNote, { color: theme.onSurfaceVariant }]}>
+              {t('photo.localNote')}
+            </Text>
+          )}
         </View>
 
         <View style={styles.section}>
@@ -444,12 +627,36 @@ const styles = StyleSheet.create({
 
   chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: Layout.sm },
   chip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Layout.xs,
     paddingHorizontal: Layout.md,
     paddingVertical: Layout.sm,
     borderRadius: Layout.radiusFull,
     borderWidth: 1,
   },
   chipLabel: { fontSize: Layout.fontSm, fontWeight: '600' },
+  chipDot: { width: 6, height: 6, borderRadius: Layout.radiusFull },
+
+  photoRow: { flexDirection: 'row', alignItems: 'center', gap: Layout.md },
+  photoPreview: {
+    width: 96,
+    height: 96,
+    borderRadius: Layout.radiusMd,
+    backgroundColor: 'transparent',
+  },
+  photoActions: { flex: 1, gap: Layout.sm },
+  photoButtons: { flexDirection: 'row', gap: Layout.sm, marginTop: Layout.sm },
+  photoButton: { flex: 1 },
+  photoEmpty: {
+    height: 140,
+    borderRadius: Layout.radiusMd,
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  photoNote: { fontSize: Layout.fontXs, marginTop: Layout.xs, lineHeight: Layout.fontXs * 1.6 },
 
   timeField: {
     height: 56,

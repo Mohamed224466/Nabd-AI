@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Pressable, SafeAreaView, StyleSheet, Text, Vibration, View } from 'react-native';
+import { Animated, Image, Pressable, SafeAreaView, StyleSheet, Text, Vibration, View } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useAudioPlayer } from 'expo-audio';
@@ -8,7 +8,7 @@ import { useI18n, formatTimeLabel } from '../i18n';
 import { Layout } from '../constants/Layout';
 import Panel from '../components/Panel';
 import AppButton from '../components/AppButton';
-import { scheduleDelayedNotification } from '../services/NotificationService';
+import { getSelectedAlarmSource, scheduleDelayedNotification } from '../services/NotificationService';
 import { getMedicationById, markDoseTaken, snoozeDose } from '../services/StorageService';
 import { parseTimeParts } from '../types';
 
@@ -48,11 +48,31 @@ export default function AlarmScreen() {
   const [remaining, setRemaining] = useState(COUNTDOWN_SECONDS);
   const [snoozeOpen, setSnoozeOpen] = useState(false);
   const [reAlertNotice, setReAlertNotice] = useState(false);
+  const [sound, setSound] = useState(null);
 
   const endAtRef = useRef(null);
   const timerRef = useRef(null);
   const pulse = useRef(new Animated.Value(0)).current;
   const player = useAudioPlayer(require('../../assets/sounds/alarm.wav'));
+
+  useEffect(() => {
+    let cancelled = false;
+    getSelectedAlarmSource().then((resolved) => {
+      if (!cancelled) setSound(resolved);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!sound?.source) return;
+    try {
+      player.replace(sound.source);
+    } catch (error) {
+      console.warn('[Alarm] could not load selected tone', error);
+    }
+  }, [player, sound]);
 
   useEffect(() => {
     if (params.medication) return;
@@ -95,7 +115,7 @@ export default function AlarmScreen() {
       }
       Vibration.cancel();
     }
-  }, [phase, medication, player, soundEnabled, vibrationEnabled]);
+  }, [phase, medication, player, sound, soundEnabled, vibrationEnabled]);
 
   useEffect(() => {
     if (phase !== 'standby') return;
@@ -212,10 +232,38 @@ export default function AlarmScreen() {
               <Text style={[styles.subtitle, { color: theme.onSurfaceVariant }]}>{t('alarm.alertSubtitle')}</Text>
 
               <Panel tone="surface" style={styles.medPanel}>
+                {medication.imageUri ? (
+                  <Image
+                    source={{ uri: medication.imageUri }}
+                    style={styles.medPhoto}
+                    resizeMode="cover"
+                    accessibilityRole="image"
+                    accessibilityLabel={`${t('photo.sectionTitle')}: ${medication.name}`}
+                  />
+                ) : (
+                  <View style={[styles.medPhotoFallback, { backgroundColor: theme.surfaceVariant }]}>
+                    <MaterialCommunityIcons name="pill" size={56} color={theme.onSurfaceVariant} />
+                  </View>
+                )}
+
                 <Text style={[styles.medName, { color: theme.onSurface }]}>{medication.name}</Text>
                 <Text style={[styles.medDose, { color: theme.onSurfaceVariant }]}>
                   {medication.dosage} {medication.form}
                 </Text>
+
+                {sound ? (
+                  <View style={styles.infoRow}>
+                    <View style={[styles.infoIcon, { backgroundColor: theme.primaryContainer }]}>
+                      <MaterialCommunityIcons name="music-note" size={Layout.iconSm} color={theme.onPrimaryContainer} />
+                    </View>
+                    <Text style={[styles.medInfo, { color: theme.onSurfaceVariant }]}>
+                      {t('settings.sound')}
+                    </Text>
+                    <Text style={[styles.medInfoValue, { color: theme.onSurface }]}>
+                      {sound.isCustom ? sound.name : t(sound.labelKey)}
+                    </Text>
+                  </View>
+                ) : null}
 
                 <View style={styles.infoRow}>
                   <View style={[styles.infoIcon, { backgroundColor: theme.primaryContainer }]}>
@@ -382,6 +430,20 @@ const styles = StyleSheet.create({
     alignSelf: 'stretch',
     gap: Layout.sm,
     maxWidth: 480,
+  },
+  medPhoto: {
+    width: '100%',
+    height: 180,
+    borderRadius: Layout.radiusMd,
+    marginBottom: Layout.md,
+  },
+  medPhotoFallback: {
+    width: '100%',
+    height: 180,
+    borderRadius: Layout.radiusMd,
+    marginBottom: Layout.md,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   medName: { fontSize: Layout.fontLg, fontWeight: '700' },
   medDose: { fontSize: Layout.fontMd, fontWeight: '600', marginBottom: Layout.xs },

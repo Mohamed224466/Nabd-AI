@@ -1,10 +1,27 @@
-import React, { useEffect, useState } from 'react';
-import { Modal, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Alert, Modal, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
+import * as DocumentPicker from 'expo-document-picker';
 import { useTheme, THEMES } from '../context/ThemeContext';
 import { useI18n } from '../i18n';
 import { Layout } from '../constants/Layout';
+import { Colors } from '../constants/Colors';
+import { ALARM_SOUNDS, DEFAULT_ALARM_SOUND_ID, createCustomSoundId, toCustomSoundOption } from '../constants/AlarmSounds';
+import {
+  addCustomSound,
+  deleteCustomSound,
+  deleteProfile,
+  getAlarmSoundPref,
+  getCustomSounds,
+  getProfiles,
+  renameProfile,
+  saveProfile,
+  setAlarmSoundPref,
+} from '../services/StorageService';
+import { deleteMediaFile, persistPickedSound } from '../services/MediaService';
+import { ensureAndroidChannel, testAlarmNow } from '../services/NotificationService';
+import { createProfile } from '../types/Profile';
 import AppButton from '../components/AppButton';
 
 /** Small coloured swatch circle to preview a theme's accent. */
@@ -165,6 +182,62 @@ function LanguageDropdown({ lang, languages, onSelect }) {
   );
 }
 
+/** One selectable alarm tone: icon, labels, radio marker and inline preview. */
+function AlarmSoundRow({ sound, label, description, selected, previewing, onSelect, onTogglePreview, t }) {
+  const { theme } = useTheme();
+  return (
+    <Pressable
+      style={({ pressed }) => [
+        styles.soundRow,
+        {
+          backgroundColor: selected ? theme.primaryContainer : theme.surface,
+          borderColor: selected ? theme.primary : theme.outlineVariant,
+          opacity: pressed ? 0.85 : 1,
+        },
+      ]}
+      onPress={onSelect}
+      accessibilityRole="radio"
+      accessibilityState={{ checked: selected }}
+      accessibilityLabel={label}
+    >
+      <View style={[styles.soundIcon, { backgroundColor: selected ? theme.surface : theme.primaryContainer }]}>
+        <MaterialCommunityIcons name={sound.icon} size={Layout.iconMd} color={theme.primary} />
+      </View>
+
+      <View style={styles.soundText}>
+        <Text style={[styles.toggleLabel, { color: theme.onSurface }]}>{label}</Text>
+        <Text style={[styles.toggleDesc, { color: theme.onSurfaceVariant }]}>{description}</Text>
+      </View>
+
+      <Pressable
+        style={({ pressed }) => [
+          styles.previewBtn,
+          {
+            backgroundColor: previewing ? theme.primary : theme.surfaceVariant,
+            borderColor: previewing ? theme.primary : theme.outlineVariant,
+            opacity: pressed ? 0.8 : 1,
+          },
+        ]}
+        onPress={onTogglePreview}
+        accessibilityRole="button"
+        accessibilityLabel={t('settings.previewLabel', { name: label })}
+        accessibilityState={{ selected: previewing }}
+        hitSlop={6}
+      >
+        <MaterialCommunityIcons
+          name={previewing ? 'stop' : 'play'}
+          size={Layout.iconSm}
+          color={previewing ? theme.onPrimary : theme.primary}
+        />
+      </Pressable>
+
+      {selected ? (
+        <MaterialCommunityIcons name="check-circle" size={20} color={theme.primary} />
+      ) : null}
+    </Pressable>
+  );
+}
+
 /** Clean centered modal for privacy policy / terms of use. */
 function LegalModal({ visible, title, body, onClose }) {
   const { theme } = useTheme();
@@ -214,48 +287,223 @@ export default function SettingsScreen() {
   const labelFor = (key) => themes[key].label[lang === 'ar' ? 'ar' : 'en'] || key;
   const minutesUnit = t('settings.minutes');
 
-  const testPlayer = useAudioPlayer(require('../../assets/sounds/alarm.wav'));
-  const { playing: tonePlaying, didJustFinish } = useAudioPlayerStatus(testPlayer);
+  const [selectedSoundId, setSelectedSoundId] = useState(DEFAULT_ALARM_SOUND_ID);
+  const [previewingId, setPreviewingId] = useState(null);
+  const [testStatus, setTestStatus] = useState(null);
+  const [testPending, setTestPending] = useState(false);
+  const [customSounds, setCustomSounds] = useState([]);
+  const [customError, setCustomError] = useState(null);
+  const [customNotice, setCustomNotice] = useState(null);
+  const [profiles, setProfiles] = useState([]);
+  const [profileName, setProfileName] = useState('');
+  const [profileError, setProfileError] = useState(false);
+  const [profileNotice, setProfileNotice] = useState(null);
+  const [renaming, setRenaming] = useState(null);
+  const statusTimerRef = useRef(null);
+  const pendingTimerRef = useRef(null);
+
+  const previewPlayer = useAudioPlayer(null);
+  const { didJustFinish } = useAudioPlayerStatus(previewPlayer);
 
   useEffect(() => {
-    if (didJustFinish) {
-      try {
-        testPlayer.seekTo(0);
-      } catch (error) {
-        console.warn('[Settings] test tone reset failed', error);
-      }
-    }
-  }, [didJustFinish, testPlayer]);
+    let cancelled = false;
+    getAlarmSoundPref().then((id) => {
+      if (!cancelled) setSelectedSoundId(id);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    getCustomSounds().then((list) => {
+      if (!cancelled) setCustomSounds(list);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    getProfiles().then((list) => {
+      if (!cancelled) setProfiles(list);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     return () => {
+      if (statusTimerRef.current) clearTimeout(statusTimerRef.current);
+      if (pendingTimerRef.current) clearTimeout(pendingTimerRef.current);
       try {
-        testPlayer.pause();
+        previewPlayer.pause();
       } catch (error) {
-        console.warn('[Settings] test tone pause failed', error);
+        console.warn('[Settings] preview pause failed', error);
       }
       try {
-        testPlayer.remove();
+        previewPlayer.remove();
       } catch (error) {
-        console.warn('[Settings] test tone cleanup failed', error);
+        console.warn('[Settings] preview cleanup failed', error);
       }
     };
-  }, [testPlayer]);
+  }, [previewPlayer]);
 
-  function handleTestTone() {
-    if (tonePlaying) {
-      try {
-        testPlayer.pause();
-      } catch (error) {
-        console.warn('[Settings] test tone pause failed', error);
+  useEffect(() => {
+    if (!didJustFinish) return;
+    setPreviewingId(null);
+  }, [didJustFinish]);
+
+  function flashStatus(kind, message) {
+    if (statusTimerRef.current) clearTimeout(statusTimerRef.current);
+    setTestStatus({ kind, message });
+    statusTimerRef.current = setTimeout(() => {
+      setTestStatus(null);
+      statusTimerRef.current = null;
+    }, 5000);
+  }
+
+  function handleSelectSound(soundId) {
+    setSelectedSoundId(soundId);
+    setAlarmSoundPref(soundId)
+      .then(() => ensureAndroidChannel(soundId))
+      .catch((error) => console.warn('[Settings] persist sound failed', error));
+  }
+
+  function handleTogglePreview(sound) {
+    try {
+      if (previewingId === sound.id) {
+        previewPlayer.pause();
+        setPreviewingId(null);
+        return;
       }
-    } else {
-      try {
-        testPlayer.seekTo(0);
-        testPlayer.play();
-      } catch (error) {
-        console.warn('[Settings] test tone play failed', error);
-      }
+      previewPlayer.replace(sound.file);
+      previewPlayer.play();
+      setPreviewingId(sound.id);
+    } catch (error) {
+      console.warn('[Settings] preview toggle failed', error);
+      setPreviewingId(null);
+    }
+  }
+
+  async function handleImportTone() {
+    setCustomError(null);
+    setCustomNotice(null);
+    let picked;
+    try {
+      picked = await DocumentPicker.getDocumentAsync({
+        type: 'audio/*',
+        copyToCacheDirectory: true,
+      });
+    } catch (error) {
+      console.warn('[Settings] tone picker failed', error);
+      setCustomError(t('customTone.pickFailed'));
+      return;
+    }
+    if (picked.canceled) return;
+    const asset = picked.assets && picked.assets[0];
+    if (!asset) {
+      setCustomError(t('customTone.pickFailed'));
+      return;
+    }
+    const uri = await persistPickedSound(asset.uri);
+    if (!uri) {
+      setCustomError(t('customTone.importedError'));
+      return;
+    }
+    const entry = { id: createCustomSoundId(), name: asset.name || t('customTone.import'), uri };
+    try {
+      await addCustomSound(entry);
+      setCustomSounds((prev) => [...prev, entry]);
+      setCustomNotice(t('customTone.imported', { name: entry.name }));
+    } catch (error) {
+      console.warn('[Settings] could not store tone', error);
+      deleteMediaFile(uri);
+      setCustomError(t('customTone.importedError'));
+    }
+  }
+
+  function handleDeleteTone(sound) {
+    Alert.alert(t('customTone.deleteConfirmTitle', { name: sound.name }), '', [
+      { text: t('alarm.cancel'), style: 'cancel' },
+      {
+        text: t('customTone.delete'),
+        style: 'destructive',
+        onPress: async () => {
+          await deleteCustomSound(sound.id);
+          deleteMediaFile(sound.uri);
+          setCustomSounds((prev) => prev.filter((item) => item.id !== sound.id));
+          if (selectedSoundId === sound.id) handleSelectSound(DEFAULT_ALARM_SOUND_ID);
+        },
+      },
+    ]);
+  }
+
+  async function handleAddProfile() {
+    const trimmed = profileName.trim();
+    if (!trimmed) {
+      setProfileError(true);
+      return;
+    }
+    const profile = createProfile(trimmed, profiles.length);
+    await saveProfile(profile);
+    setProfiles((prev) => [...prev, profile]);
+    setProfileName('');
+    setProfileError(false);
+  }
+
+  async function commitRename() {
+    const trimmed = renaming.name.trim();
+    if (!trimmed) {
+      setProfileError(true);
+      return;
+    }
+    const target = profiles.find((item) => item.id === renaming.id);
+    if (!target) return;
+    const updated = await renameProfile(target.id, trimmed);
+    if (updated) {
+      setProfiles((prev) => prev.map((item) => (item.id === target.id ? updated : item)));
+    }
+    setRenaming(null);
+    setProfileError(false);
+  }
+
+  function handleDeleteProfile(profile) {
+    if (profile.isDefault) {
+      setProfileNotice(t('profile.cannotDeleteDefault'));
+      return;
+    }
+    Alert.alert(t('profile.deleteConfirmTitle', { name: profile.name }), t('profile.deleteConfirmBody'), [
+      { text: t('alarm.cancel'), style: 'cancel' },
+      {
+        text: t('profile.delete'),
+        style: 'destructive',
+        onPress: async () => {
+          const ok = await deleteProfile(profile.id);
+          if (ok) setProfiles(await getProfiles());
+        },
+      },
+    ]);
+  }
+
+  async function handleTestAlarm() {
+    setTestPending(true);
+    try {
+      const id = await testAlarmNow({ title: t('alarm.alertTitle'), body: t('alarm.alertSubtitle') });
+      if (id) flashStatus('success', t('settings.testAlarmScheduled', { seconds: 5 }));
+      else flashStatus('error', t('settings.testAlarmFailed'));
+    } catch (error) {
+      console.warn('[Settings] test alarm failed', error);
+      flashStatus('error', t('settings.testAlarmFailed'));
+    } finally {
+      if (pendingTimerRef.current) clearTimeout(pendingTimerRef.current);
+      pendingTimerRef.current = setTimeout(() => {
+        setTestPending(false);
+        pendingTimerRef.current = null;
+      }, 5000);
     }
   }
 
@@ -320,30 +568,160 @@ export default function SettingsScreen() {
           theme={theme}
         />
 
-        <Pressable
-          style={({ pressed }) => [
-            styles.toneRow,
-            { backgroundColor: theme.surface, borderColor: theme.outlineVariant, opacity: pressed ? 0.85 : 1 },
-          ]}
-          onPress={handleTestTone}
-          accessibilityRole="button"
-          accessibilityLabel={t('settings.testTone')}
-          hitSlop={8}
-        >
-          <View style={[styles.toneIcon, { backgroundColor: theme.primaryContainer }]}>
-            <MaterialCommunityIcons
-              name={tonePlaying ? 'stop' : 'play'}
-              size={Layout.iconMd}
-              color={theme.primary}
-            />
-          </View>
-          <View style={styles.toggleText}>
-            <Text style={[styles.toggleLabel, { color: theme.onSurface }]}>
-              {tonePlaying ? t('settings.stopTone') : t('settings.testTone')}
-            </Text>
-            <Text style={[styles.toggleDesc, { color: theme.onSurfaceVariant }]}>{t('settings.toneHint')}</Text>
-          </View>
-        </Pressable>
+        {/* ── Alarm sound ─────────────────────────────── */}
+        <Text style={[styles.sectionTitle, { color: theme.onSurface, marginTop: 28 }]}>
+          {t('settings.alarmSoundSection')}
+        </Text>
+        <Text style={[styles.sectionSub, { color: theme.onSurfaceVariant }]}>
+          {t('settings.alarmSoundSectionSub')}
+        </Text>
+
+        {ALARM_SOUNDS.map((sound) => (
+          <AlarmSoundRow
+            key={sound.id}
+            sound={sound}
+            label={t(sound.labelKey)}
+            description={t(sound.descriptionKey)}
+            selected={selectedSoundId === sound.id}
+            previewing={previewingId === sound.id}
+            onSelect={() => handleSelectSound(sound.id)}
+            onTogglePreview={() => handleTogglePreview(sound)}
+            t={t}
+          />
+        ))}
+
+        {/* ── Custom tones ────────────────────────────── */}
+        <Text style={[styles.sectionTitle, { color: theme.onSurface, marginTop: 28 }]}>
+          {t('customTone.sectionTitle')}
+        </Text>
+        <Text style={[styles.sectionSub, { color: theme.onSurfaceVariant }]}>
+          {t('customTone.sectionSub')}
+        </Text>
+
+        {customSounds.length === 0 ? (
+          <Text style={[styles.emptyNote, { color: theme.onSurfaceVariant }]}>
+            {t('customTone.empty')}
+          </Text>
+        ) : (
+          customSounds.map((entry) => {
+            const option = toCustomSoundOption(entry);
+            const selected = selectedSoundId === option.id;
+            const previewing = previewingId === option.id;
+            return (
+              <View key={option.id} style={styles.toneRow}>
+                <Pressable
+                  onPress={() => handleSelectSound(option.id)}
+                  style={[
+                    styles.toneSelect,
+                    {
+                      backgroundColor: selected ? theme.primaryContainer : theme.surface,
+                      borderColor: selected ? theme.primary : theme.outlineVariant,
+                    },
+                  ]}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected }}
+                  accessibilityLabel={option.name}
+                >
+                  <MaterialCommunityIcons name={option.icon} size={Layout.iconMd} color={theme.primary} />
+                  <Text
+                    style={[
+                      styles.toggleLabel,
+                      { color: selected ? theme.onPrimaryContainer : theme.onSurface, flex: 1 },
+                    ]}
+                    numberOfLines={1}
+                  >
+                    {option.name}
+                  </Text>
+                  {selected ? (
+                    <MaterialCommunityIcons name="check-circle" size={20} color={theme.primary} />
+                  ) : null}
+                </Pressable>
+
+                <Pressable
+                  style={({ pressed }) => [
+                    styles.previewBtn,
+                    {
+                      backgroundColor: previewing ? theme.primary : theme.surfaceVariant,
+                      borderColor: previewing ? theme.primary : theme.outlineVariant,
+                      opacity: pressed ? 0.8 : 1,
+                    },
+                  ]}
+                  onPress={() => handleTogglePreview({ id: option.id, file: { uri: option.uri } })}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('settings.previewLabel', { name: option.name })}
+                  accessibilityState={{ selected: previewing }}
+                  hitSlop={6}
+                >
+                  <MaterialCommunityIcons
+                    name={previewing ? 'stop' : 'play'}
+                    size={Layout.iconSm}
+                    color={previewing ? theme.onPrimary : theme.primary}
+                  />
+                </Pressable>
+
+                <Pressable
+                  style={({ pressed }) => [
+                    styles.previewBtn,
+                    {
+                      backgroundColor: theme.surfaceVariant,
+                      borderColor: theme.outlineVariant,
+                      opacity: pressed ? 0.8 : 1,
+                    },
+                  ]}
+                  onPress={() => handleDeleteTone(entry)}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('customTone.delete')}
+                  hitSlop={6}
+                >
+                  <MaterialCommunityIcons
+                    name="trash-can-outline"
+                    size={Layout.iconSm}
+                    color={theme.error}
+                  />
+                </Pressable>
+              </View>
+            );
+          })
+        )}
+
+        <AppButton
+          variant="secondary"
+          icon="music-note-plus-outline"
+          label={t('customTone.import')}
+          onPress={handleImportTone}
+          style={styles.importToneButton}
+        />
+
+        {customError ? (
+          <Text style={[styles.emptyNote, { color: theme.error }]}>{customError}</Text>
+        ) : null}
+        {customNotice ? (
+          <Text style={[styles.emptyNote, { color: theme.onSurfaceVariant }]}>{customNotice}</Text>
+        ) : null}
+        <Text style={[styles.emptyNote, { color: theme.onSurfaceVariant }]}>
+          {t('customTone.androidNote')}
+        </Text>
+
+        <AppButton
+          variant="primary"
+          icon="bell-ring-outline"
+          label={t('settings.testAlarmNow')}
+          onPress={handleTestAlarm}
+          disabled={testPending}
+          style={styles.testAlarmButton}
+          accessibilityHint={t('settings.testAlarmHint')}
+        />
+
+        {testStatus ? (
+          <Text
+            style={[
+              styles.testStatus,
+              { color: testStatus.kind === 'error' ? theme.error : theme.onSurfaceVariant },
+            ]}
+          >
+            {testStatus.message}
+          </Text>
+        ) : null}
 
         {/* ── Default timing ──────────────────────────── */}
         <Text style={[styles.sectionTitle, { color: theme.onSurface, marginTop: 28 }]}>{t('settings.timingSection')}</Text>
@@ -376,6 +754,119 @@ export default function SettingsScreen() {
           unit={minutesUnit}
           onChange={setDefaultWaitAfterMeal}
         />
+
+        {/* ── Profiles ─────────────────────────────────── */}
+        <Text style={[styles.sectionTitle, { color: theme.onSurface, marginTop: 28 }]}>
+          {t('profile.sectionTitle')}
+        </Text>
+        <Text style={[styles.sectionSub, { color: theme.onSurfaceVariant }]}>
+          {t('profile.sectionSub')}
+        </Text>
+
+        {profiles.length === 0 ? (
+          <Text style={[styles.emptyNote, { color: theme.onSurfaceVariant }]}>
+            {t('profile.empty')}
+          </Text>
+        ) : (
+          profiles.map((profile) => (
+            <View key={profile.id} style={styles.profileRow}>
+              <View
+                style={[
+                  styles.profileDot,
+                  { backgroundColor: Colors.medAccents[profile.color] || theme.primary },
+                ]}
+              />
+              <View style={styles.profileText}>
+                <Text style={[styles.toggleLabel, { color: theme.onSurface }]} numberOfLines={1}>
+                  {profile.name}
+                </Text>
+                {profile.isDefault ? (
+                  <Text style={[styles.toggleDesc, { color: theme.onSurfaceVariant }]}>
+                    {t('profile.default')}
+                  </Text>
+                ) : null}
+              </View>
+              <Pressable
+                style={({ pressed }) => [
+                  styles.previewBtn,
+                  {
+                    backgroundColor: theme.surfaceVariant,
+                    borderColor: theme.outlineVariant,
+                    opacity: pressed ? 0.8 : 1,
+                  },
+                ]}
+                onPress={() => {
+                  setProfileError(false);
+                  setRenaming({ id: profile.id, name: profile.name });
+                }}
+                accessibilityRole="button"
+                accessibilityLabel={t('profile.rename')}
+                hitSlop={6}
+              >
+                <MaterialCommunityIcons name="pencil-outline" size={Layout.iconSm} color={theme.primary} />
+              </Pressable>
+              <Pressable
+                style={({ pressed }) => [
+                  styles.previewBtn,
+                  {
+                    backgroundColor: theme.surfaceVariant,
+                    borderColor: theme.outlineVariant,
+                    opacity: pressed ? 0.8 : profile.isDefault ? 0.4 : 1,
+                  },
+                ]}
+                onPress={() => handleDeleteProfile(profile)}
+                disabled={profile.isDefault}
+                accessibilityRole="button"
+                accessibilityLabel={t('profile.delete')}
+                hitSlop={6}
+              >
+                <MaterialCommunityIcons
+                  name="trash-can-outline"
+                  size={Layout.iconSm}
+                  color={profile.isDefault ? theme.onSurfaceVariant : theme.error}
+                />
+              </Pressable>
+            </View>
+          ))
+        )}
+
+        <View style={styles.addProfileRow}>
+          <TextInput
+            value={profileName}
+            onChangeText={(text) => {
+              setProfileName(text);
+              if (profileError) setProfileError(false);
+            }}
+            placeholder={t('profile.addPlaceholder')}
+            placeholderTextColor={theme.outline}
+            style={[
+              styles.profileInput,
+              {
+                backgroundColor: theme.surface,
+                borderColor: profileError ? theme.error : theme.outlineVariant,
+                color: theme.onSurface,
+              },
+            ]}
+            accessibilityLabel={t('profile.nameLabel')}
+            returnKeyType="done"
+            onSubmitEditing={handleAddProfile}
+          />
+          <AppButton
+            variant="primary"
+            small
+            icon="account-plus-outline"
+            label={t('profile.add')}
+            onPress={handleAddProfile}
+            style={styles.addProfileButton}
+          />
+        </View>
+
+        {profileError ? (
+          <Text style={[styles.emptyNote, { color: theme.error }]}>{t('profile.nameRequired')}</Text>
+        ) : null}
+        {profileNotice ? (
+          <Text style={[styles.emptyNote, { color: theme.onSurfaceVariant }]}>{profileNotice}</Text>
+        ) : null}
 
         {/* ── About & Legal ──────────────────────────── */}
         <Text style={[styles.sectionTitle, { color: theme.onSurface, marginTop: 28 }]}>{t('about.sectionTitle')}</Text>
@@ -441,6 +932,61 @@ export default function SettingsScreen() {
         body={t('about.termsBody')}
         onClose={() => setTermsOpen(false)}
       />
+
+      <Modal
+        visible={Boolean(renaming)}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setRenaming(null)}
+      >
+        <View style={styles.legalScrim}>
+          <Pressable style={StyleSheet.absoluteFill} onPress={() => setRenaming(null)} accessibilityRole="button" />
+          <View style={[styles.renameSheet, { backgroundColor: theme.surface }]}>
+            <Text style={[styles.renameTitle, { color: theme.onSurface }]}>{t('profile.rename')}</Text>
+            <TextInput
+              value={renaming ? renaming.name : ''}
+              onChangeText={(text) =>
+                setRenaming((prev) => {
+                  setProfileError(false);
+                  return prev ? { ...prev, name: text } : prev;
+                })
+              }
+              style={[
+                styles.profileInput,
+                {
+                  backgroundColor: theme.surfaceVariant,
+                  borderColor: profileError ? theme.error : theme.outlineVariant,
+                  color: theme.onSurface,
+                },
+              ]}
+              accessibilityLabel={t('profile.nameLabel')}
+              autoFocus
+              returnKeyType="done"
+              onSubmitEditing={commitRename}
+            />
+            {profileError ? (
+              <Text style={[styles.emptyNote, { color: theme.error }]}>{t('profile.nameRequired')}</Text>
+            ) : null}
+            <View style={styles.renameActions}>
+              <AppButton
+                variant="neutral"
+                small
+                label={t('alarm.cancel')}
+                onPress={() => setRenaming(null)}
+                style={styles.renameButton}
+              />
+              <AppButton
+                variant="primary"
+                small
+                icon="check"
+                label={t('profile.rename')}
+                onPress={commitRename}
+                style={styles.renameButton}
+              />
+            </View>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -529,22 +1075,38 @@ const styles = StyleSheet.create({
   toggleLabel: { fontSize: Layout.fontMd, fontWeight: '600' },
   toggleDesc: { fontSize: Layout.fontXs, marginTop: 2, lineHeight: 18 },
 
-  toneRow: {
+  soundRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Layout.md,
     borderRadius: Layout.radiusLg,
     borderWidth: 1,
     padding: Layout.md,
-    marginTop: Layout.md,
+    marginBottom: Layout.sm,
     ...Layout.elevation1,
   },
-  toneIcon: {
+  soundIcon: {
     width: 44,
     height: 44,
     borderRadius: Layout.radiusFull,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  soundText: { flex: 1 },
+  previewBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: Layout.radiusFull,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  testAlarmButton: { marginTop: Layout.md },
+  testStatus: {
+    fontSize: Layout.fontXs,
+    lineHeight: 18,
+    textAlign: 'center',
+    marginTop: Layout.sm,
   },
 
   stepperPanel: {
@@ -628,4 +1190,43 @@ const styles = StyleSheet.create({
   legalBody: { flexGrow: 0, marginBottom: Layout.md, maxHeight: 320 },
   legalText: { fontSize: Layout.fontSm, lineHeight: 22, textAlign: 'center' },
   legalClose: { alignSelf: 'stretch' },
+
+  emptyNote: { fontSize: Layout.fontXs, lineHeight: 18, marginTop: Layout.xs },
+
+  toneRow: { flexDirection: 'row', alignItems: 'center', gap: Layout.sm, marginBottom: Layout.sm },
+  toneSelect: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Layout.sm,
+    paddingHorizontal: Layout.md,
+    paddingVertical: Layout.sm,
+    borderRadius: Layout.radiusMd,
+    borderWidth: 1,
+  },
+  importToneButton: { marginTop: Layout.xs },
+
+  profileRow: { flexDirection: 'row', alignItems: 'center', gap: Layout.sm, marginBottom: Layout.sm },
+  profileDot: { width: 14, height: 14, borderRadius: Layout.radiusFull },
+  profileText: { flex: 1 },
+  addProfileRow: { flexDirection: 'row', alignItems: 'center', gap: Layout.sm, marginTop: Layout.xs },
+  profileInput: {
+    flex: 1,
+    height: 46,
+    borderWidth: 1,
+    borderRadius: Layout.radiusMd,
+    paddingHorizontal: Layout.md,
+    fontSize: Layout.fontMd,
+  },
+  addProfileButton: { paddingHorizontal: Layout.md },
+
+  renameSheet: {
+    width: '100%',
+    maxWidth: 420,
+    borderRadius: Layout.radiusXl,
+    padding: Layout.lg,
+  },
+  renameTitle: { fontSize: Layout.fontLg, fontWeight: '700', marginBottom: Layout.md },
+  renameActions: { flexDirection: 'row', gap: Layout.sm, marginTop: Layout.md },
+  renameButton: { flex: 1 },
 });

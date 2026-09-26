@@ -19,3 +19,10 @@ export {
 export { DOSE_STATUSES, DOSE_STATUS_LABELS, createDoseLog } from './DoseLog';
 export { VITAL_TYPES, createVitalReading } from './VitalReading';
 export { LAB_CATEGORIES, LAB_LEVELS, createLabTest } from './LabTest';
+export {
+  DEFAULT_PROFILE_ID,
+  PROFILE_COLORS,
+  createProfile,
+  createDefaultProfile,
+  normalizeProfile,
+} from './Profile';

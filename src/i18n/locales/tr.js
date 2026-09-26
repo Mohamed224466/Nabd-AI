@@ -4,6 +4,10 @@
 export default {
   'app.name': 'İlaç Hatırlatıcı',
 
+  'error.title': 'Bir şeyler ters gitti',
+  'error.body': 'Uygulama beklenmeyen bir hatayla karşılaştı.',
+  'error.retry': 'Tekrar dene',
+
   'time.am': 'ÖÖ',
   'time.pm': 'ÖS',
 

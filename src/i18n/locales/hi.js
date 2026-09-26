@@ -4,6 +4,10 @@
 export default {
   'app.name': 'दवा अनुस्मारक',
 
+  'error.title': 'कुछ गलत हो गया',
+  'error.body': 'ऐप को एक अप्रत्याशित त्रुटि मिली।',
+  'error.retry': 'पुनः प्रयास करें',
+
   'time.am': 'पूर्वाह्न',
   'time.pm': 'अपराह्न',
 

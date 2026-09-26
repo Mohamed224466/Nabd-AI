@@ -4,6 +4,10 @@
 export default {
   'app.name': 'Recordatorio de medicamentos',
 
+  'error.title': 'Algo salió mal',
+  'error.body': 'La aplicación encontró un error inesperado.',
+  'error.retry': 'Reintentar',
+
   'time.am': 'a. m.',
   'time.pm': 'p. m.',
 
