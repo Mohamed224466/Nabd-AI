@@ -318,15 +318,65 @@ export async function synthesizeEdgeNeuralSpeech(text, { dialect = 'egyptian', l
   });
 }
 
+const CLOUDFLARE_TTS_URL = 'https://nabd-tts.mo6988676.workers.dev';
+
+/**
+ * Fast, free TTS via our Cloudflare Worker (`nabd-tts.mo6988676.workers.dev`).
+ * Works seamlessly on Web (with CORS) and native Android without API keys or 3-RPM limits.
+ */
+export async function synthesizeCloudflareTts(text, { dialect = 'egyptian', lang = 'ar' } = {}) {
+  const cleaned = String(text || '').trim();
+  if (!cleaned) return null;
+
+  const voice = resolveEdgeVoice(dialect, lang);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 12000);
+
+  try {
+    const res = await fetch(CLOUDFLARE_TTS_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal: controller.signal,
+      body: JSON.stringify({ text: cleaned, voice, lang: lang || 'ar' }),
+    });
+    if (!res.ok) return null;
+
+    if (Platform.OS === 'web') {
+      const blob = await res.blob();
+      if (!blob || blob.size === 0) return null;
+      return URL.createObjectURL(blob);
+    }
+
+    const bytes = new Uint8Array(await res.arrayBuffer());
+    if (bytes.length === 0) return null;
+    const outFile = new File(
+      Paths.cache,
+      `nabd_cf_${Date.now()}_${Math.random().toString(36).slice(2, 6)}.mp3`
+    );
+    outFile.write(bytes);
+    return outFile.uri;
+  } catch (error) {
+    console.warn('[SpeechTtsService] Cloudflare TTS failed', error);
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /**
  * Synthesize one speech chunk using:
- * 1) Microsoft Edge Neural TTS (ultra-fast natural Egyptian/Arabic voice on native Android)
- * 2) Gemini 2.5 Flash Neural TTS (natural neural voice on Web & fallback)
+ * 1) Direct Microsoft Edge Neural TTS on native Android (from user's own IP)
+ * 2) Our fast free Cloudflare Worker TTS (`nabd-tts.mo6988676.workers.dev`) on Web & Android
+ * 3) Gemini 2.5 Flash Neural TTS as backup (NO robotic system voice!)
  * Returns `{ uri, engine, error }`.
  */
 export async function synthesizeNeuralChunk(text, { dialect = 'egyptian', lang = 'ar' } = {}) {
   const edgeUri = await synthesizeEdgeNeuralSpeech(text, { dialect, lang });
   if (edgeUri) return { uri: edgeUri, engine: 'edge', error: null };
+
+  const cfUri = await synthesizeCloudflareTts(text, { dialect, lang });
+  if (cfUri) return { uri: cfUri, engine: 'cloudflare', error: null };
+
   const gem = await synthesizeGeminiSpeech(text);
   return { uri: gem?.uri || null, engine: 'gemini', error: gem?.error || null };
 }
