@@ -176,11 +176,14 @@ async function getSilmaDefaults() {
   return cachedSilmaDefaults;
 }
 
-async function synthesizeSilmaTts(text) {
+async function synthesizeSilmaTts(text, hfToken = '') {
   const { refAudio, refText } = await getSilmaDefaults();
+  const headers = { 'Content-Type': 'application/json' };
+  if (hfToken) headers.Authorization = `Bearer ${hfToken}`;
+
   const callRes = await fetch(`${SILMA_BASE}/gradio_api/call/do_inference`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers,
     body: JSON.stringify({ data: [refAudio, refText, text] }),
   });
   if (!callRes.ok) throw new Error(`SILMA call HTTP ${callRes.status}`);
@@ -188,13 +191,16 @@ async function synthesizeSilmaTts(text) {
   if (!eventId) throw new Error('SILMA event_id missing');
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 16000);
+  const timer = setTimeout(() => controller.abort(), 9500);
   try {
+    const evHeaders = hfToken ? { Authorization: `Bearer ${hfToken}` } : {};
     const evRes = await fetch(`${SILMA_BASE}/gradio_api/call/do_inference/${eventId}`, {
+      headers: evHeaders,
       signal: controller.signal,
     });
     if (!evRes.ok) throw new Error(`SILMA sse HTTP ${evRes.status}`);
     const sse = await evRes.text();
+    if (sse.includes('event: error')) throw new Error('SILMA quota or inference error');
     const lines = sse.split(/\r?\n/);
     let dataLine = null;
     for (let i = 0; i < lines.length; i++) {
@@ -211,7 +217,7 @@ async function synthesizeSilmaTts(text) {
     const fileUrl = parsed?.[0]?.url;
     if (!fileUrl) throw new Error('SILMA no audio URL');
 
-    const audioRes = await fetch(fileUrl, { signal: controller.signal });
+    const audioRes = await fetch(fileUrl, { headers: evHeaders, signal: controller.signal });
     if (!audioRes.ok) throw new Error(`SILMA file HTTP ${audioRes.status}`);
     const bytes = new Uint8Array(await audioRes.arrayBuffer());
     if (bytes.length < 100) throw new Error('SILMA empty audio');
@@ -276,7 +282,7 @@ async function synthesizeGoogleTts(text, lang = 'ar') {
 }
 
 export default {
-  async fetch(request) {
+  async fetch(request, env) {
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: CORS_HEADERS });
     }
@@ -318,7 +324,7 @@ export default {
         engine = 'google-tts';
       } else {
         try {
-          audioBytes = await synthesizeSilmaTts(text);
+          audioBytes = await synthesizeSilmaTts(text, env?.HF_TOKEN || '');
           contentType = 'audio/wav';
           engine = 'silma-tts-v1';
         } catch {
