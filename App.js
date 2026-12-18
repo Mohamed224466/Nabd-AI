@@ -82,24 +82,36 @@ function MainTabs() {
           tabBarInactiveTintColor: theme.onSurfaceVariant,
           tabBarHideOnKeyboard: true,
           tabBarStyle: {
-            height: 62 + bottomInset,
+            height: 68 + bottomInset,
             paddingTop: 8,
             paddingBottom: bottomInset,
             backgroundColor: theme.surface,
             borderTopWidth: 1,
             borderTopColor: theme.border,
-            elevation: 8,
+            elevation: 10,
             shadowColor: '#0F172A',
-            shadowOffset: { width: 0, height: -2 },
-            shadowOpacity: 0.05,
-            shadowRadius: 8,
+            shadowOffset: { width: 0, height: -3 },
+            shadowOpacity: 0.06,
+            shadowRadius: 10,
           },
           tabBarLabelStyle: {
             fontSize: 12,
-            fontWeight: '600',
+            fontWeight: '700',
+            marginTop: 2,
           },
-          tabBarIcon: ({ color, size }) => (
-            <MaterialCommunityIcons name={iconKey} size={size} color={color} />
+          tabBarIcon: ({ color, size, focused }) => (
+            <View
+              style={{
+                width: 54,
+                height: 30,
+                borderRadius: 15,
+                alignItems: 'center',
+                justifyContent: 'center',
+                backgroundColor: focused ? theme.primaryContainer : 'transparent',
+              }}
+            >
+              <MaterialCommunityIcons name={iconKey} size={focused ? size : size - 1} color={color} />
+            </View>
           ),
         };
       }}

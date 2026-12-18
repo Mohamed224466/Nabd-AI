@@ -243,6 +243,27 @@ export default function HomeScreen() {
 
   const total = visibleSlots.length;
   const takenCount = visibleSlots.filter((slot) => slot.doseStatus === 'taken').length;
+  const progressPct = total > 0 ? Math.round((takenCount / total) * 100) : 0;
+
+  const currentHour = new Date().getHours();
+  const greetingKey =
+    currentHour < 12
+      ? 'home.greetingMorning'
+      : currentHour < 18
+        ? 'home.greetingAfternoon'
+        : 'home.greetingEvening';
+
+  const activeProfile =
+    activeProfileId !== ALL_PROFILES
+      ? profiles.find((p) => p.id === activeProfileId)
+      : profiles.find((p) => p.isDefault) || profiles[0];
+
+  const nowMins = new Date().getHours() * 60 + new Date().getMinutes();
+  const pendingSlots = visibleSlots.filter((slot) => slot.doseStatus !== 'taken');
+  const nextSlot =
+    pendingSlots.find((slot) => parseTimeToMinutes(slot.doseTime) >= nowMins) ||
+    pendingSlots[0] ||
+    null;
 
   return (
     <SafeAreaView style={[styles.safeArea, { backgroundColor: theme.background }]} edges={['top']}>
@@ -318,34 +339,54 @@ export default function HomeScreen() {
           />
         }
       >
-        {/* Summary — today's progress card */}
-        <Panel tone="surface" style={styles.summaryCard}>
-          <View style={styles.summaryRow}>
+        {/* Hero Summary — modern colored medical progress card */}
+        <View style={[styles.heroCard, { backgroundColor: theme.primary }]}>
+          <View style={styles.heroDecorCircleA} pointerEvents="none" />
+          <View style={styles.heroDecorCircleB} pointerEvents="none" />
+
+          <View style={styles.heroTopRow}>
             <View style={styles.summaryText}>
-              <Text style={[styles.summaryCount, { color: theme.primary }]}>
+              <Text style={[styles.heroGreeting, { color: theme.onPrimary }]}>
+                {t(greetingKey)}
+                {activeProfile?.name ? `، ${activeProfile.name}` : ''}
+              </Text>
+              <Text style={[styles.heroCount, { color: theme.onPrimary }]}>
                 {takenCount} {t('home.of')} {total}
               </Text>
-              <Text style={[styles.summarySubtitle, { color: theme.onSurfaceVariant }]}>
-                {t('home.summarySubtitle')}
-              </Text>
+            </View>
+            <View style={styles.heroPctBadge}>
+              <Text style={[styles.heroPctText, { color: theme.onPrimary }]}>{progressPct}%</Text>
             </View>
           </View>
-          {total > 0 ? (
-            <View style={styles.progressRow}>
-              {visibleSlots.map((slot) => (
-                <View
-                  key={slot.key}
-                  style={[
-                    styles.progressBlock,
-                    {
-                      backgroundColor: slot.doseStatus === 'taken' ? theme.success : theme.surfaceVariant,
-                    },
-                  ]}
-                />
-              ))}
+
+          <View style={styles.heroBarTrack}>
+            <View
+              style={[
+                styles.heroBarFill,
+                {
+                  width: `${progressPct}%`,
+                  backgroundColor: theme.onPrimary,
+                },
+              ]}
+            />
+          </View>
+
+          {nextSlot ? (
+            <View style={styles.heroNextPill}>
+              <MaterialCommunityIcons name="clock-outline" size={15} color={theme.onPrimary} />
+              <Text style={[styles.heroNextText, { color: theme.onPrimary }]} numberOfLines={1}>
+                {t('home.nextDose', {
+                  name: nextSlot.med.name,
+                  time: formatTimeLabel(nextSlot.doseTime, t),
+                })}
+              </Text>
             </View>
-          ) : null}
-        </Panel>
+          ) : (
+            <Text style={[styles.heroSubtext, { color: theme.onPrimary }]}>
+              {t('home.summarySubtitle')}
+            </Text>
+          )}
+        </View>
 
         {profiles.length > 1 ? (
           <View style={styles.filterWrap}>
@@ -500,6 +541,89 @@ const styles = StyleSheet.create({
   },
   list: { flex: 1 },
   listContent: { padding: Layout.md, paddingBottom: 120 },
+  heroCard: {
+    borderRadius: 24,
+    padding: Layout.lg,
+    marginBottom: Layout.md,
+    overflow: 'hidden',
+    ...Layout.elevation2,
+  },
+  heroDecorCircleA: {
+    position: 'absolute',
+    width: 140,
+    height: 140,
+    borderRadius: 70,
+    backgroundColor: 'rgba(255,255,255,0.10)',
+    top: -40,
+    left: -30,
+  },
+  heroDecorCircleB: {
+    position: 'absolute',
+    width: 96,
+    height: 96,
+    borderRadius: 48,
+    backgroundColor: 'rgba(255,255,255,0.08)',
+    bottom: -30,
+    right: -18,
+  },
+  heroTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: Layout.md,
+    marginBottom: Layout.md,
+  },
+  heroGreeting: {
+    fontSize: Layout.fontSm,
+    fontWeight: '600',
+    opacity: 0.92,
+  },
+  heroCount: {
+    fontSize: 30,
+    fontWeight: '800',
+    marginTop: 2,
+  },
+  heroPctBadge: {
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: Layout.radiusFull,
+    backgroundColor: 'rgba(255,255,255,0.20)',
+  },
+  heroPctText: {
+    fontSize: Layout.fontMd,
+    fontWeight: '800',
+  },
+  heroBarTrack: {
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: 'rgba(255,255,255,0.25)',
+    overflow: 'hidden',
+    marginBottom: Layout.sm,
+  },
+  heroBarFill: {
+    height: '100%',
+    borderRadius: 4,
+  },
+  heroNextPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    alignSelf: 'flex-start',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: Layout.radiusFull,
+    backgroundColor: 'rgba(255,255,255,0.18)',
+    marginTop: 2,
+  },
+  heroNextText: {
+    fontSize: Layout.fontXs,
+    fontWeight: '700',
+  },
+  heroSubtext: {
+    fontSize: Layout.fontXs,
+    opacity: 0.9,
+    marginTop: 2,
+  },
   summaryCard: { marginBottom: Layout.md },
   summaryRow: {
     flexDirection: 'row',

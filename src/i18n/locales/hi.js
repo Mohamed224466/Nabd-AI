@@ -334,4 +334,8 @@ export default {
   "update.openPortalBtn": "डाउनलोड पेज खोलें",
   "update.updateNowBtn": "अभी अपडेट करें",
   "update.laterBtn": "बाद में",
+  "home.greetingMorning": "सुप्रभात",
+  "home.greetingAfternoon": "नमस्कार",
+  "home.greetingEvening": "शुभ संध्या",
+  "home.nextDose": "अगली खुराक: {name} • {time}",
 };

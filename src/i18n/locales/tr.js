@@ -334,4 +334,8 @@ export default {
   "update.openPortalBtn": "İndirme sayfasını aç",
   "update.updateNowBtn": "Şimdi Güncelle",
   "update.laterBtn": "Daha Sonra",
+  "home.greetingMorning": "Günaydın",
+  "home.greetingAfternoon": "İyi günler",
+  "home.greetingEvening": "İyi akşamlar",
+  "home.nextDose": "Sıradaki doz: {name} • {time}",
 };

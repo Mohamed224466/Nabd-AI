@@ -334,4 +334,8 @@ export default {
   "update.openPortalBtn": "打开下载页面",
   "update.updateNowBtn": "立即更新",
   "update.laterBtn": "稍后再说",
+  "home.greetingMorning": "早上好",
+  "home.greetingAfternoon": "下午好",
+  "home.greetingEvening": "晚上好",
+  "home.nextDose": "下次服药：{name} • {time}",
 };

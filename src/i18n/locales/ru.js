@@ -334,4 +334,8 @@ export default {
   "update.openPortalBtn": "Открыть загрузки",
   "update.updateNowBtn": "Обновить сейчас",
   "update.laterBtn": "Позже",
+  "home.greetingMorning": "Доброе утро",
+  "home.greetingAfternoon": "Добрый день",
+  "home.greetingEvening": "Добрый вечер",
+  "home.nextDose": "Следующая доза: {name} • {time}",
 };

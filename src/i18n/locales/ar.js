@@ -418,4 +418,8 @@ export default {
   "update.openPortalBtn": "فتح صفحة التحميل",
   "update.updateNowBtn": "تحديث الآن",
   "update.laterBtn": "في وقت لاحق",
+  "home.greetingMorning": "صباح الخير",
+  "home.greetingAfternoon": "طاب يومك",
+  "home.greetingEvening": "مساء الخير",
+  "home.nextDose": "الجرعة القادمة: {name} • {time}",
 };

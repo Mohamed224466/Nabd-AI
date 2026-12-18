@@ -417,4 +417,8 @@ export default {
   "update.openPortalBtn": "Open downloads page",
   "update.updateNowBtn": "Update Now",
   "update.laterBtn": "Later",
+  "home.greetingMorning": "Good morning",
+  "home.greetingAfternoon": "Good afternoon",
+  "home.greetingEvening": "Good evening",
+  "home.nextDose": "Next dose: {name} • {time}",
 };

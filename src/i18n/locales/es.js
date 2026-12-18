@@ -334,4 +334,8 @@ export default {
   "update.openPortalBtn": "Abrir descargas",
   "update.updateNowBtn": "Actualizar ahora",
   "update.laterBtn": "Más tarde",
+  "home.greetingMorning": "Buenos días",
+  "home.greetingAfternoon": "Buenas tardes",
+  "home.greetingEvening": "Buenas noches",
+  "home.nextDose": "Próxima dosis: {name} • {time}",
 };
