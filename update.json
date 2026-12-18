@@ -1,6 +1,6 @@
 {
-  "latestVersion": "1.0.1",
+  "latestVersion": "1.0.2",
   "downloadUrl": "https://mohamed224466.github.io/Nabd-AI/",
-  "apkUrl": "https://expo.dev/artifacts/eas/TUWMMTL-lGTa-xzzVHPzOZlunHoI5n7blQppp33CZM0.apk",
-  "notes": "الإصدار 1.0.1: منبه دواء كامل الشاشة فوق القفل، المساعد الطبي الذكي نبض AI، القياسات الحيوية، أرشيف الفحوصات، ملف الطبيب، ودليل استخدام التطبيق."
+  "apkUrl": "https://expo.dev/artifacts/eas/N4230qvv7ZmIRXoYCGHU9fZFghphyOsWLj-v_s34jF4.apk",
+  "notes": "الإصدار 1.0.2: واجهة رئيسية جديدة بسماء واقعية متحركة (صباح، نهار، غروب، ليل بقمر ونجوم وشهاب)، شريط تبويبات Pill عصري، صوت مساعد ذكي فائق السرعة وطبيعي (Edge Neural + Gemini TTS) بدون صوت النظام الروبوتي، وتحسينات الأداء والمنبه."
 }
