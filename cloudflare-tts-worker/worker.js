@@ -155,6 +155,72 @@ async function synthesizeEdge(text, voice = 'ar-EG-SalmaNeural', rate = '+5%') {
   return merged;
 }
 
+const SILMA_BASE = 'https://silma-ai-silma-tts-v1-demo.hf.space';
+let cachedSilmaDefaults = null;
+let cachedSilmaAt = 0;
+
+async function getSilmaDefaults() {
+  if (cachedSilmaDefaults && Date.now() - cachedSilmaAt < 30 * 60 * 1000) {
+    return cachedSilmaDefaults;
+  }
+  const res = await fetch(`${SILMA_BASE}/gradio_api/info`);
+  if (!res.ok) throw new Error(`SILMA info HTTP ${res.status}`);
+  const info = await res.json();
+  const params = info?.named_endpoints?.['/do_inference']?.parameters;
+  if (!params || params.length < 2) throw new Error('SILMA params missing');
+  cachedSilmaDefaults = {
+    refAudio: params[0].parameter_default,
+    refText: params[1].parameter_default,
+  };
+  cachedSilmaAt = Date.now();
+  return cachedSilmaDefaults;
+}
+
+async function synthesizeSilmaTts(text) {
+  const { refAudio, refText } = await getSilmaDefaults();
+  const callRes = await fetch(`${SILMA_BASE}/gradio_api/call/do_inference`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ data: [refAudio, refText, text] }),
+  });
+  if (!callRes.ok) throw new Error(`SILMA call HTTP ${callRes.status}`);
+  const { event_id: eventId } = await callRes.json();
+  if (!eventId) throw new Error('SILMA event_id missing');
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 16000);
+  try {
+    const evRes = await fetch(`${SILMA_BASE}/gradio_api/call/do_inference/${eventId}`, {
+      signal: controller.signal,
+    });
+    if (!evRes.ok) throw new Error(`SILMA sse HTTP ${evRes.status}`);
+    const sse = await evRes.text();
+    const lines = sse.split(/\r?\n/);
+    let dataLine = null;
+    for (let i = 0; i < lines.length; i++) {
+      if (lines[i].startsWith('event: complete') && lines[i + 1]?.startsWith('data:')) {
+        dataLine = lines[i + 1].slice(5).trim();
+        break;
+      }
+      if (lines[i].startsWith('data:')) {
+        dataLine = lines[i].slice(5).trim();
+      }
+    }
+    if (!dataLine) throw new Error('SILMA no data in SSE');
+    const parsed = JSON.parse(dataLine);
+    const fileUrl = parsed?.[0]?.url;
+    if (!fileUrl) throw new Error('SILMA no audio URL');
+
+    const audioRes = await fetch(fileUrl, { signal: controller.signal });
+    if (!audioRes.ok) throw new Error(`SILMA file HTTP ${audioRes.status}`);
+    const bytes = new Uint8Array(await audioRes.arrayBuffer());
+    if (bytes.length < 100) throw new Error('SILMA empty audio');
+    return bytes;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 function splitForGoogleTts(text, maxLen = 170) {
   const clean = String(text || '').replace(/\s+/g, ' ').trim();
   if (!clean) return [];
@@ -240,25 +306,33 @@ export default {
       }
       if (text.length > 2000) text = text.slice(0, 2000);
 
-      let mp3 = null;
-      let engine = 'google-tts';
+      let audioBytes = null;
+      let contentType = 'audio/wav';
+      let engine = 'silma-tts-v1';
       const uObj = new URL(request.url);
-      if (uObj.searchParams.get('engine') === 'edge') {
-        try {
-          mp3 = await synthesizeEdge(text, voice, rate);
-          engine = 'edge';
-        } catch {
-          mp3 = await synthesizeGoogleTts(text, lang || voice.split('-')[0] || 'ar');
-        }
+      const forceEngine = uObj.searchParams.get('engine');
+
+      if (forceEngine === 'google') {
+        audioBytes = await synthesizeGoogleTts(text, lang || voice.split('-')[0] || 'ar');
+        contentType = 'audio/mpeg';
+        engine = 'google-tts';
       } else {
-        mp3 = await synthesizeGoogleTts(text, lang || voice.split('-')[0] || 'ar');
+        try {
+          audioBytes = await synthesizeSilmaTts(text);
+          contentType = 'audio/wav';
+          engine = 'silma-tts-v1';
+        } catch {
+          audioBytes = await synthesizeGoogleTts(text, lang || voice.split('-')[0] || 'ar');
+          contentType = 'audio/mpeg';
+          engine = 'google-tts-fallback';
+        }
       }
 
-      return new Response(mp3, {
+      return new Response(audioBytes, {
         status: 200,
         headers: {
           ...CORS_HEADERS,
-          'Content-Type': 'audio/mpeg',
+          'Content-Type': contentType,
           'X-TTS-Engine': engine,
           'Cache-Control': 'public, max-age=3600',
         },
