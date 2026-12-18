@@ -155,7 +155,7 @@ export default {
   'about.sectionTitle': 'परिचय और कानूनी',
   'about.sectionSub': 'ऐप जानकारी, संस्करण और कानूनी सूचनाएँ',
   'about.versionLabel': 'ऐप संस्करण',
-  'about.versionValue': 'v1.0.1',
+  'about.versionValue': 'v1.0.2',
   'about.developer': 'डेवलपर: मोहम्मद इब्राहिम',
   'about.privacyButton': 'गोपनीयता नीति',
   'about.privacyTitle': 'गोपनीयता नीति',

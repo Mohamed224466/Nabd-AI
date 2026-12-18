@@ -155,7 +155,7 @@ export default {
   'about.sectionTitle': '关于与法律',
   'about.sectionSub': '应用信息、版本和法律声明',
   'about.versionLabel': '应用版本',
-  'about.versionValue': 'v1.0.1',
+  'about.versionValue': 'v1.0.2',
   'about.developer': '开发者：Mohamed Ibrahim',
   'about.privacyButton': '隐私政策',
   'about.privacyTitle': '隐私政策',
