@@ -934,12 +934,12 @@ function wrapPcmAsWav(pcmBytes, sampleRate = 24000, channels = 1, bitsPerSample 
  */
 export async function synthesizeGeminiSpeech(text, voiceName = 'Kore') {
   const cleaned = String(text || '').trim();
-  if (!cleaned) return null;
+  if (!cleaned) return { uri: null, error: 'empty' };
   const apiKey = await getGeminiApiKey();
-  if (!apiKey) return null;
+  if (!apiKey) return { uri: null, error: 'missing_key' };
 
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 20000);
+  const timeoutId = setTimeout(() => controller.abort(), 25000);
 
   try {
     const res = await fetch(geminiUrlFor(TTS_MODEL, apiKey), {
@@ -958,11 +958,15 @@ export async function synthesizeGeminiSpeech(text, voiceName = 'Kore') {
         },
       }),
     });
-    if (!res.ok) return null;
+    if (!res.ok) {
+      const errCode = res.status === 429 ? 'rate_limit' : res.status === 400 || res.status === 403 ? 'invalid_key' : `http_${res.status}`;
+      console.warn('[AiAssistantService] Gemini TTS HTTP error:', res.status);
+      return { uri: null, error: errCode };
+    }
 
     const json = await res.json();
     const inline = json?.candidates?.[0]?.content?.parts?.[0]?.inlineData;
-    if (!inline?.data) return null;
+    if (!inline?.data) return { uri: null, error: 'no_audio' };
 
     const rateMatch = String(inline.mimeType || '').match(/rate=(\d+)/i);
     const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
@@ -972,15 +976,15 @@ export async function synthesizeGeminiSpeech(text, voiceName = 'Kore') {
 
     if (Platform.OS === 'web') {
       const blob = new Blob([audioBytes], { type: 'audio/wav' });
-      return URL.createObjectURL(blob);
+      return { uri: URL.createObjectURL(blob), error: null };
     }
 
     const outFile = new File(Paths.cache, `nabd_tts_${Date.now()}.wav`);
     outFile.write(audioBytes);
-    return outFile.uri;
+    return { uri: outFile.uri, error: null };
   } catch (error) {
-    console.warn('[AiAssistantService] Gemini TTS failed/timed out, falling back to expo-speech', error);
-    return null;
+    console.warn('[AiAssistantService] Gemini TTS failed/timed out', error);
+    return { uri: null, error: 'network' };
   } finally {
     clearTimeout(timeoutId);
   }

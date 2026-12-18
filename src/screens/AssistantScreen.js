@@ -113,17 +113,34 @@ export default function AssistantScreen() {
       q.nextPromise || synthesizeNeuralChunk(q.chunks[q.index], { dialect, lang });
     q.nextPromise = null;
 
-    // Prefetch the NEXT chunk in parallel while current chunk synthesizes/plays
+    // Only prefetch the next chunk on native (Edge TTS has no 3-RPM cap;
+    // on Web Gemini TTS has a strict free-tier RPM limit, so avoid parallel calls).
     const nextIdx = q.index + 1;
-    if (nextIdx < q.chunks.length) {
+    if (Platform.OS !== 'web' && nextIdx < q.chunks.length) {
       q.nextPromise = synthesizeNeuralChunk(q.chunks[nextIdx], { dialect, lang });
     }
 
-    const audioUri = await currentPromise;
+    const result = await currentPromise;
     if (speakReqIdRef.current !== reqId || q.reqId !== reqId) return;
 
+    const audioUri = result?.uri || null;
     if (!audioUri) {
-      // Skip failed chunk cleanly without falling back to robotic system voice
+      if (result?.error === 'missing_key') {
+        setShowKeyPanel(true);
+        setErrorMsg(t('assistant.missingKey'));
+        setSpeakingId(null);
+        return;
+      }
+      if (result?.error === 'rate_limit') {
+        setErrorMsg(t('assistant.rateLimitError'));
+        setSpeakingId(null);
+        return;
+      }
+      if (result?.error === 'invalid_key') {
+        setErrorMsg(t('assistant.invalidKey'));
+        setSpeakingId(null);
+        return;
+      }
       q.index += 1;
       if (q.index < q.chunks.length) {
         playQueueChunk(reqId);
@@ -135,16 +152,10 @@ export default function AssistantScreen() {
 
     try {
       if (Platform.OS === 'web' && typeof window !== 'undefined' && typeof window.Audio === 'function') {
-        if (webAudioRef.current) {
-          try {
-            webAudioRef.current.pause();
-            webAudioRef.current.src = '';
-          } catch {
-            // ignore
-          }
-        }
-        const audio = new window.Audio(audioUri);
+        const audio = webAudioRef.current || new window.Audio();
         webAudioRef.current = audio;
+        audio.muted = false;
+        audio.src = audioUri;
         q.index += 1;
         audio.onended = () => {
           if (audioUri.startsWith('blob:')) {
@@ -264,7 +275,25 @@ export default function AssistantScreen() {
       return;
     }
     stopAllSpeech();
-    const chunks = splitIntoSpeechChunks(text);
+    setErrorMsg(null);
+
+    // On Web, unlock a reusable Audio element synchronously inside the user's
+    // click gesture so browsers allow playback after the async TTS fetch resolves.
+    if (Platform.OS === 'web' && typeof window !== 'undefined' && typeof window.Audio === 'function') {
+      try {
+        const audio = webAudioRef.current || new window.Audio();
+        webAudioRef.current = audio;
+        audio.muted = true;
+        audio.play().catch(() => {});
+      } catch {
+        // ignore
+      }
+    }
+
+    // On Web, keep the message in a single Gemini TTS request to avoid hitting
+    // Gemini's 3-RPM free-tier limit with multiple chunks.
+    const cleanedFull = String(text || '').replace(/[*_`#]+/g, ' ').replace(/\s+/g, ' ').trim();
+    const chunks = Platform.OS === 'web' ? (cleanedFull ? [cleanedFull] : []) : splitIntoSpeechChunks(text);
     if (chunks.length === 0) return;
 
     const reqId = speakReqIdRef.current;

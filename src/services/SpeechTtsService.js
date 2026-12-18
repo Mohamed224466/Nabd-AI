@@ -320,13 +320,15 @@ export async function synthesizeEdgeNeuralSpeech(text, { dialect = 'egyptian', l
 
 /**
  * Synthesize one speech chunk using:
- * 1) Microsoft Edge Neural TTS (ultra-fast natural Egyptian/Arabic voice)
- * 2) Gemini 2.5 Flash Neural TTS (natural neural fallback — NO robotic system voice!)
+ * 1) Microsoft Edge Neural TTS (ultra-fast natural Egyptian/Arabic voice on native Android)
+ * 2) Gemini 2.5 Flash Neural TTS (natural neural voice on Web & fallback)
+ * Returns `{ uri, engine, error }`.
  */
 export async function synthesizeNeuralChunk(text, { dialect = 'egyptian', lang = 'ar' } = {}) {
   const edgeUri = await synthesizeEdgeNeuralSpeech(text, { dialect, lang });
-  if (edgeUri) return edgeUri;
-  return synthesizeGeminiSpeech(text);
+  if (edgeUri) return { uri: edgeUri, engine: 'edge', error: null };
+  const gem = await synthesizeGeminiSpeech(text);
+  return { uri: gem?.uri || null, engine: 'gemini', error: gem?.error || null };
 }
 
 export default {
