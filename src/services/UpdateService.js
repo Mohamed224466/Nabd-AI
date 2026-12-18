@@ -30,7 +30,7 @@ export function getCurrentAppVersion() {
 export function getExpoBuildsUrl() {
   return (
     Constants.expoConfig?.extra?.expoBuildsUrl ||
-    'https://expo.dev/accounts/mohamedibrahim224466/projects/MedReminder/builds'
+    'https://mohamed224466.github.io/Nabd-AI/'
   );
 }
 
@@ -81,8 +81,9 @@ export async function checkForAppUpdate() {
   const timer = setTimeout(() => controller.abort(), 5000);
 
   try {
-    const res = await fetch(manifestUrl, {
-      headers: { 'Cache-Control': 'no-cache' },
+    const sep = manifestUrl.includes('?') ? '&' : '?';
+    const res = await fetch(`${manifestUrl}${sep}t=${Date.now()}`, {
+      cache: 'no-store',
       signal: controller.signal,
     });
     if (!res.ok) {
