@@ -27,7 +27,6 @@ import {
   useAudioRecorder,
 } from 'expo-audio';
 import * as ImagePicker from 'expo-image-picker';
-import * as Speech from 'expo-speech';
 import { useTheme } from '../context/ThemeContext';
 import { useI18n, formatTimeLabel } from '../i18n';
 import { Layout } from '../constants/Layout';
@@ -47,23 +46,10 @@ import {
   confirmAssistantActions,
   describePendingAction,
   sendAssistantMessage,
-  synthesizeGeminiSpeech,
 } from '../services/AiAssistantService';
+import { splitIntoSpeechChunks, synthesizeNeuralChunk } from '../services/SpeechTtsService';
 import { persistPickedImage } from '../services/MediaService';
 import { DEFAULT_PROFILE_ID, getMedicationDoseTimes, parseTimeParts } from '../types';
-
-const SPEECH_LOCALES = {
-  ar: 'ar-EG',
-  en: 'en-US',
-  fr: 'fr-FR',
-  de: 'de-DE',
-  tr: 'tr-TR',
-  zh: 'zh-CN',
-  ru: 'ru-RU',
-  es: 'es-ES',
-  it: 'it-IT',
-  hi: 'hi-IN',
-};
 
 const GEMINI_KEY_URL = 'https://aistudio.google.com/apikey';
 
@@ -107,9 +93,74 @@ export default function AssistantScreen() {
   const ttsPlayer = useAudioPlayer(null);
   const { didJustFinish: ttsFinished } = useAudioPlayerStatus(ttsPlayer);
   const speakReqIdRef = useRef(0);
+  const speechQueueRef = useRef({
+    reqId: 0,
+    chunks: [],
+    index: 0,
+    nextPromise: null,
+  });
+
+  async function playQueueChunk(reqId) {
+    const q = speechQueueRef.current;
+    if (speakReqIdRef.current !== reqId || q.reqId !== reqId) return;
+    if (q.index >= q.chunks.length) {
+      setSpeakingId(null);
+      return;
+    }
+
+    const currentPromise =
+      q.nextPromise || synthesizeNeuralChunk(q.chunks[q.index], { dialect, lang });
+    q.nextPromise = null;
+
+    // Prefetch the NEXT chunk in parallel while current chunk synthesizes/plays
+    const nextIdx = q.index + 1;
+    if (nextIdx < q.chunks.length) {
+      q.nextPromise = synthesizeNeuralChunk(q.chunks[nextIdx], { dialect, lang });
+    }
+
+    const audioUri = await currentPromise;
+    if (speakReqIdRef.current !== reqId || q.reqId !== reqId) return;
+
+    if (!audioUri) {
+      // Skip failed chunk cleanly without falling back to robotic system voice
+      q.index += 1;
+      if (q.index < q.chunks.length) {
+        playQueueChunk(reqId);
+      } else {
+        setSpeakingId(null);
+      }
+      return;
+    }
+
+    try {
+      await setAudioModeAsync({ allowsRecording: false, playsInSilentMode: true });
+      try {
+        ttsPlayer.pause();
+      } catch {
+        // ignore
+      }
+      ttsPlayer.replace({ uri: audioUri });
+      try {
+        await ttsPlayer.seekTo(0);
+      } catch {
+        // ignore if seek not needed on fresh source
+      }
+      q.index += 1;
+      ttsPlayer.play();
+    } catch (err) {
+      console.warn('[Assistant] Neural TTS playback failed', err);
+      setSpeakingId(null);
+    }
+  }
 
   useEffect(() => {
-    if (ttsFinished) setSpeakingId(null);
+    if (!ttsFinished) return;
+    const q = speechQueueRef.current;
+    if (q.reqId === speakReqIdRef.current && q.index < q.chunks.length) {
+      playQueueChunk(q.reqId);
+    } else {
+      setSpeakingId(null);
+    }
   }, [ttsFinished]);
 
   useEffect(() => {
@@ -121,7 +172,7 @@ export default function AssistantScreen() {
 
   function stopAllSpeech() {
     speakReqIdRef.current += 1;
-    Speech.stop();
+    speechQueueRef.current = { reqId: speakReqIdRef.current, chunks: [], index: 0, nextPromise: null };
     try {
       ttsPlayer.pause();
     } catch {
@@ -148,7 +199,7 @@ export default function AssistantScreen() {
     );
     return () => {
       cancelled = true;
-      Speech.stop();
+      speakReqIdRef.current += 1;
       try {
         ttsPlayer.pause();
         ttsPlayer.remove();
@@ -170,41 +221,18 @@ export default function AssistantScreen() {
       return;
     }
     stopAllSpeech();
+    const chunks = splitIntoSpeechChunks(text);
+    if (chunks.length === 0) return;
+
     const reqId = speakReqIdRef.current;
+    speechQueueRef.current = {
+      reqId,
+      chunks,
+      index: 0,
+      nextPromise: synthesizeNeuralChunk(chunks[0], { dialect, lang }),
+    };
     setSpeakingId(msgId);
-
-    // Try Gemini neural TTS first for natural human-like Arabic voice
-    const wavUri = await synthesizeGeminiSpeech(text);
-    if (speakReqIdRef.current !== reqId) return;
-
-    if (wavUri) {
-      try {
-        await setAudioModeAsync({ allowsRecording: false, playsInSilentMode: true });
-        try {
-          ttsPlayer.pause();
-        } catch {
-          // ignore
-        }
-        ttsPlayer.replace({ uri: wavUri });
-        try {
-          await ttsPlayer.seekTo(0);
-        } catch {
-          // ignore if seek not needed on fresh source
-        }
-        ttsPlayer.play();
-        return;
-      } catch (err) {
-        console.warn('[Assistant] Gemini TTS playback failed, using expo-speech', err);
-      }
-    }
-
-    // Seamless fallback to on-device expo-speech if offline or TTS quota hit
-    Speech.speak(text, {
-      language: SPEECH_LOCALES[lang] || 'ar-EG',
-      onDone: () => setSpeakingId(null),
-      onStopped: () => setSpeakingId(null),
-      onError: () => setSpeakingId(null),
-    });
+    await playQueueChunk(reqId);
   }
 
   function formatActionSummaries(actionResults = []) {
