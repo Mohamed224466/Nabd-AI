@@ -9,6 +9,7 @@ import { Colors } from '../constants/Colors';
 import { Layout } from '../constants/Layout';
 import Panel from '../components/Panel';
 import AppGuideModal from '../components/AppGuideModal';
+import SkyHeroBackdrop, { getSkyHeroColor, getSkyPhase } from '../components/SkyHeroBackdrop';
 import { deleteMedication, getProfiles, getTodayMeds } from '../services/StorageService';
 import { cancelReminders } from '../services/NotificationService';
 import { deleteMediaFile } from '../services/MediaService';
@@ -246,6 +247,8 @@ export default function HomeScreen() {
   const progressPct = total > 0 ? Math.round((takenCount / total) * 100) : 0;
 
   const currentHour = new Date().getHours();
+  const skyPhase = getSkyPhase(currentHour);
+  const heroBgColor = getSkyHeroColor(skyPhase, theme.primary);
   const greetingKey =
     currentHour < 12
       ? 'home.greetingMorning'
@@ -339,10 +342,9 @@ export default function HomeScreen() {
           />
         }
       >
-        {/* Hero Summary — modern colored medical progress card */}
-        <View style={[styles.heroCard, { backgroundColor: theme.primary }]}>
-          <View style={styles.heroDecorCircleA} pointerEvents="none" />
-          <View style={styles.heroDecorCircleB} pointerEvents="none" />
+        {/* Hero Summary — dynamic sky-animated progress card */}
+        <View style={[styles.heroCard, { backgroundColor: heroBgColor }]}>
+          <SkyHeroBackdrop phase={skyPhase} />
 
           <View style={styles.heroTopRow}>
             <View style={styles.summaryText}>
