@@ -1,4 +1,4 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import AsyncStorage from './SafeStorage';
 import Constants from 'expo-constants';
 import { Linking, Platform } from 'react-native';
 import Notifee, { NotifeeEnums, isNotifeeAvailable } from './SafeNotifee';

@@ -538,6 +538,12 @@
   <script>
     function reloadApp() {
       const frame = document.getElementById('liveAppFrame');
+      try {
+        window.sessionStorage.clear();
+        if (frame && frame.contentWindow && frame.contentWindow.sessionStorage) {
+          frame.contentWindow.sessionStorage.clear();
+        }
+      } catch (e) {}
       if (frame) frame.src = './app/?r=' + Date.now();
     }
 

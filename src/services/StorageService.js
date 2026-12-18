@@ -1,4 +1,4 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import AsyncStorage from './SafeStorage';
 import { createDoseLog, DOSE_STATUSES } from '../types/DoseLog';
 import {
   MEDICATION_STATUSES,
