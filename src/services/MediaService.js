@@ -1,4 +1,7 @@
+import { Platform } from 'react-native';
 import { Directory, File, Paths } from 'expo-file-system';
+
+const IS_WEB = Platform.OS === 'web';
 
 /**
  * MediaService — owns the app's private media folder.
@@ -13,6 +16,7 @@ const IMAGE_PREFIX = 'medication';
 const SOUND_PREFIX = 'alarm';
 
 export function mediaDirectory() {
+  if (IS_WEB) return null;
   return new Directory(Paths.document, MEDIA_DIR_NAME);
 }
 
@@ -43,6 +47,7 @@ function uniqueName(prefix, nameOrUri) {
  */
 export async function persistPickedFile(sourceUri, { prefix = 'file', fileName = null } = {}) {
   if (!sourceUri) return null;
+  if (IS_WEB) return sourceUri;
   try {
     const source = new File(sourceUri);
     const dir = ensureDirectory();
@@ -64,6 +69,7 @@ export function persistPickedSound(sourceUri, fileName = null) {
 }
 
 export function deleteMediaFile(uri) {
+  if (IS_WEB) return true;
   if (!isManagedUri(uri)) return false;
   try {
     const file = new File(uri);
@@ -76,6 +82,7 @@ export function deleteMediaFile(uri) {
 }
 
 export function mediaFileExists(uri) {
+  if (IS_WEB) return Boolean(uri);
   if (!isManagedUri(uri)) return false;
   try {
     return new File(uri).exists;
@@ -86,6 +93,7 @@ export function mediaFileExists(uri) {
 
 /** Drop metadata whose backing file the user removed outside the app. */
 export async function pruneMissingFiles(entries = [], idKey = 'id') {
+  if (IS_WEB) return null;
   const alive = entries.filter((entry) => mediaFileExists(entry?.uri));
   return alive.length === entries.length ? null : alive;
 }

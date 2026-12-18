@@ -1,4 +1,5 @@
 import { isRunningInExpoGo } from 'expo';
+import { Platform } from 'react-native';
 
 /**
  * SafeNotifications — single indirection point for expo-notifications.
@@ -11,13 +12,14 @@ import { isRunningInExpoGo } from 'expo';
  * (standalone APK / development build), where native modules exist.
  */
 const IS_EXPO_GO = isRunningInExpoGo();
+const IS_WEB = Platform.OS === 'web';
 
 let nativeNotifications;
 
 function loadNative() {
   if (nativeNotifications !== undefined) return nativeNotifications;
   nativeNotifications = null;
-  if (!IS_EXPO_GO) {
+  if (!IS_EXPO_GO && !IS_WEB) {
     try {
       nativeNotifications = require('expo-notifications');
     } catch (error) {

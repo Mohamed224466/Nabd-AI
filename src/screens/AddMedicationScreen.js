@@ -603,23 +603,55 @@ export default function AddMedicationScreen() {
                   </View>
                   {isOpen ? (
                     <View>
-                      <DateTimePicker
-                        value={new Date(2000, 0, 1, slotHour, slotMinute)}
-                        mode="time"
-                        is24Hour={false}
-                        display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-                        onChange={handleTimeChange}
-                        themeVariant={theme.isDark || theme.key === 'dark' ? 'dark' : 'light'}
-                      />
-                      {Platform.OS === 'ios' ? (
-                        <AppButton
-                          variant="neutral"
-                          small
-                          label={t('add.done')}
-                          onPress={() => setEditingTimeIndex(null)}
-                          style={styles.timeDone}
-                        />
-                      ) : null}
+                      {Platform.OS === 'web' ? (
+                        <View style={{ paddingVertical: 8, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                          <input
+                            type="time"
+                            value={`${String(slotHour).padStart(2, '0')}:${String(slotMinute).padStart(2, '0')}`}
+                            onChange={(e) => {
+                              const [hh, mm] = String(e.target.value || '08:00').split(':').map(Number);
+                              if (!Number.isNaN(hh) && !Number.isNaN(mm)) {
+                                handleTimeChange({ type: 'set' }, new Date(2000, 0, 1, hh, mm));
+                              }
+                            }}
+                            style={{
+                              padding: '10px 14px',
+                              borderRadius: 12,
+                              border: `1px solid ${theme.border}`,
+                              background: theme.surface,
+                              color: theme.onSurface,
+                              fontSize: 16,
+                              fontWeight: 700,
+                            }}
+                          />
+                          <AppButton
+                            variant="neutral"
+                            small
+                            label={t('add.done')}
+                            onPress={() => setEditingTimeIndex(null)}
+                          />
+                        </View>
+                      ) : (
+                        <>
+                          <DateTimePicker
+                            value={new Date(2000, 0, 1, slotHour, slotMinute)}
+                            mode="time"
+                            is24Hour={false}
+                            display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+                            onChange={handleTimeChange}
+                            themeVariant={theme.isDark || theme.key === 'dark' ? 'dark' : 'light'}
+                          />
+                          {Platform.OS === 'ios' ? (
+                            <AppButton
+                              variant="neutral"
+                              small
+                              label={t('add.done')}
+                              onPress={() => setEditingTimeIndex(null)}
+                              style={styles.timeDone}
+                            />
+                          ) : null}
+                        </>
+                      )}
                     </View>
                   ) : null}
                 </View>

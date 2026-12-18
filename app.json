@@ -66,9 +66,12 @@
     "web": {
       "favicon": "./assets/favicon.png"
     },
+    "experiments": {
+      "baseUrl": "/Nabd-AI/app"
+    },
     "extra": {
-      "updateManifestUrl": "https://raw.githubusercontent.com/Mohamed224466/MedReminder/master/update.json",
-      "expoBuildsUrl": "https://mohamed224466.github.io/MedReminder/",
+      "updateManifestUrl": "https://raw.githubusercontent.com/Mohamed224466/Nabd-AI/master/update.json",
+      "expoBuildsUrl": "https://mohamed224466.github.io/Nabd-AI/",
       "eas": {
         "projectId": "48899d4b-762c-45d4-a008-da58352d4b13"
       }
