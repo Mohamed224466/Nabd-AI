@@ -182,6 +182,15 @@ export default function HomeScreen() {
   const [activeProfileId, setActiveProfileId] = useState(ALL_PROFILES);
   const [refreshing, setRefreshing] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
+  const [currentHour, setCurrentHour] = useState(() => new Date().getHours());
+
+  React.useEffect(() => {
+    const id = setInterval(() => {
+      const h = new Date().getHours();
+      setCurrentHour((prev) => (prev === h ? prev : h));
+    }, 60000);
+    return () => clearInterval(id);
+  }, []);
 
   const load = useCallback(async () => {
     const [meds, list] = await Promise.all([getTodayMeds(), getProfiles()]);
@@ -246,7 +255,6 @@ export default function HomeScreen() {
   const takenCount = visibleSlots.filter((slot) => slot.doseStatus === 'taken').length;
   const progressPct = total > 0 ? Math.round((takenCount / total) * 100) : 0;
 
-  const currentHour = new Date().getHours();
   const skyPhase = getSkyPhase(currentHour);
   const heroBgColor = getSkyHeroColor(skyPhase, theme.primary);
   const greetingKey =

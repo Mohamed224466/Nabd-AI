@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Image, Platform, StyleSheet, View } from 'react-native';
 
 const SKY_IMAGES = {
@@ -52,6 +52,9 @@ const TWINKLE_STARS = [
  * atmospheric readability scrim, and night-time twinkling stars + shooting star.
  */
 export default function SkyHeroBackdrop({ phase = getSkyPhase() }) {
+  const [prevPhase, setPrevPhase] = useState(null);
+  const [activePhase, setActivePhase] = useState(phase);
+  const fadeAnim = useRef(new Animated.Value(1)).current;
   const panAnim = useRef(new Animated.Value(0)).current;
   const starA = useRef(new Animated.Value(0.25)).current;
   const starB = useRef(new Animated.Value(0.9)).current;
@@ -59,6 +62,22 @@ export default function SkyHeroBackdrop({ phase = getSkyPhase() }) {
   const meteor = useRef(new Animated.Value(0)).current;
 
   const useNative = Platform.OS !== 'web';
+
+  // Smooth cinematic crossfade whenever the time-of-day sky phase changes
+  useEffect(() => {
+    if (phase === activePhase) return;
+    setPrevPhase(activePhase);
+    setActivePhase(phase);
+    fadeAnim.setValue(0);
+    Animated.timing(fadeAnim, {
+      toValue: 1,
+      duration: 1400,
+      easing: Easing.inOut(Easing.cubic),
+      useNativeDriver: useNative,
+    }).start(({ finished }) => {
+      if (finished) setPrevPhase(null);
+    });
+  }, [phase, activePhase, fadeAnim, useNative]);
 
   useEffect(() => {
     const panLoop = Animated.loop(
@@ -129,30 +148,45 @@ export default function SkyHeroBackdrop({ phase = getSkyPhase() }) {
   });
 
   const starAnims = [starA, starB, starC];
-  const source = SKY_IMAGES[phase] || SKY_IMAGES.afternoon;
+  const currentSource = SKY_IMAGES[activePhase] || SKY_IMAGES.afternoon;
+  const prevSource = prevPhase ? SKY_IMAGES[prevPhase] : null;
   const scrimColor =
-    phase === 'night'
+    activePhase === 'night'
       ? 'rgba(2, 6, 23, 0.22)'
-      : phase === 'sunset'
+      : activePhase === 'sunset'
         ? 'rgba(30, 10, 36, 0.24)'
         : 'rgba(12, 42, 78, 0.22)';
 
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
+      {prevSource ? (
+        <Animated.View
+          style={[
+            StyleSheet.absoluteFill,
+            { transform: [{ scale: imgScale }, { translateX: imgTranslateX }] },
+          ]}
+        >
+          <Image source={prevSource} style={styles.skyImage} resizeMode="cover" />
+        </Animated.View>
+      ) : null}
+
       <Animated.View
         style={[
           StyleSheet.absoluteFill,
-          { transform: [{ scale: imgScale }, { translateX: imgTranslateX }] },
+          {
+            opacity: fadeAnim,
+            transform: [{ scale: imgScale }, { translateX: imgTranslateX }],
+          },
         ]}
       >
-        <Image source={source} style={styles.skyImage} resizeMode="cover" />
+        <Image source={currentSource} style={styles.skyImage} resizeMode="cover" />
       </Animated.View>
 
       {/* Subtle readability veil so white Arabic text stays crisp */}
       <View style={[StyleSheet.absoluteFill, { backgroundColor: scrimColor }]} />
 
       {/* Subtle twinkling stars & shooting star overlay at night */}
-      {phase === 'night' ? (
+      {activePhase === 'night' ? (
         <>
           {TWINKLE_STARS.map((s, idx) => (
             <Animated.View
