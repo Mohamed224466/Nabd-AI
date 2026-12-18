@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import { File, Paths } from 'expo-file-system';
 import {
   createLabTest,
@@ -784,10 +785,33 @@ export async function sendAssistantMessage({
 
   const contents = buildCleanHistoryContents(history);
 
+async function readUriAsBase64(uri) {
+  if (Platform.OS === 'web') {
+    const str = String(uri || '');
+    if (str.startsWith('data:')) {
+      const idx = str.indexOf(',');
+      return idx >= 0 ? str.slice(idx + 1) : '';
+    }
+    const resp = await fetch(str);
+    const blob = await resp.blob();
+    return await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const res = String(reader.result || '');
+        const idx = res.indexOf(',');
+        resolve(idx >= 0 ? res.slice(idx + 1) : '');
+      };
+      reader.onerror = () => reject(new Error('FileReader failed'));
+      reader.readAsDataURL(blob);
+    });
+  }
+  const file = new File(uri);
+  return await file.base64();
+}
+
   const userParts = [];
   for (const uri of allImages) {
-    const imgFile = new File(uri);
-    const base64Img = await imgFile.base64();
+    const base64Img = await readUriAsBase64(uri);
     const lower = String(uri).toLowerCase();
     const mimeType = lower.endsWith('.png') ? 'image/png' : 'image/jpeg';
     userParts.push({
@@ -798,11 +822,11 @@ export async function sendAssistantMessage({
     });
   }
   if (audioUri) {
-    const audioFile = new File(audioUri);
-    const base64Audio = await audioFile.base64();
+    const base64Audio = await readUriAsBase64(audioUri);
+    const audioMime = Platform.OS === 'web' ? 'audio/webm' : 'audio/mp4';
     userParts.push({
       inlineData: {
-        mimeType: 'audio/mp4',
+        mimeType: audioMime,
         data: base64Audio,
       },
     });
@@ -945,6 +969,11 @@ export async function synthesizeGeminiSpeech(text, voiceName = 'Kore') {
     const rawBytes = decodeBase64ToBytes(inline.data);
     const isAlreadyWav = /audio\/wav/i.test(inline.mimeType || '');
     const audioBytes = isAlreadyWav ? rawBytes : wrapPcmAsWav(rawBytes, sampleRate);
+
+    if (Platform.OS === 'web') {
+      const blob = new Blob([audioBytes], { type: 'audio/wav' });
+      return URL.createObjectURL(blob);
+    }
 
     const outFile = new File(Paths.cache, `nabd_tts_${Date.now()}.wav`);
     outFile.write(audioBytes);

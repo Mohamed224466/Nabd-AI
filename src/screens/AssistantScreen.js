@@ -93,6 +93,7 @@ export default function AssistantScreen() {
   const ttsPlayer = useAudioPlayer(null);
   const { didJustFinish: ttsFinished } = useAudioPlayerStatus(ttsPlayer);
   const speakReqIdRef = useRef(0);
+  const webAudioRef = useRef(null);
   const speechQueueRef = useRef({
     reqId: 0,
     chunks: [],
@@ -133,6 +134,39 @@ export default function AssistantScreen() {
     }
 
     try {
+      if (Platform.OS === 'web' && typeof window !== 'undefined' && typeof window.Audio === 'function') {
+        if (webAudioRef.current) {
+          try {
+            webAudioRef.current.pause();
+            webAudioRef.current.src = '';
+          } catch {
+            // ignore
+          }
+        }
+        const audio = new window.Audio(audioUri);
+        webAudioRef.current = audio;
+        q.index += 1;
+        audio.onended = () => {
+          if (audioUri.startsWith('blob:')) {
+            try {
+              URL.revokeObjectURL(audioUri);
+            } catch {
+              // ignore
+            }
+          }
+          if (speechQueueRef.current.reqId === reqId && speechQueueRef.current.index < speechQueueRef.current.chunks.length) {
+            playQueueChunk(reqId);
+          } else if (speechQueueRef.current.reqId === reqId) {
+            setSpeakingId(null);
+          }
+        };
+        audio.onerror = () => {
+          if (speechQueueRef.current.reqId === reqId) setSpeakingId(null);
+        };
+        await audio.play();
+        return;
+      }
+
       await setAudioModeAsync({ allowsRecording: false, playsInSilentMode: true });
       try {
         ttsPlayer.pause();
@@ -173,6 +207,15 @@ export default function AssistantScreen() {
   function stopAllSpeech() {
     speakReqIdRef.current += 1;
     speechQueueRef.current = { reqId: speakReqIdRef.current, chunks: [], index: 0, nextPromise: null };
+    if (webAudioRef.current) {
+      try {
+        webAudioRef.current.pause();
+        webAudioRef.current.src = '';
+      } catch {
+        // ignore
+      }
+      webAudioRef.current = null;
+    }
     try {
       ttsPlayer.pause();
     } catch {
