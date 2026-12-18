@@ -292,6 +292,42 @@ export async function openBatteryOptimizationSettings() {
 }
 
 /**
+ * Try scheduling a Notifee timestamp trigger with graceful fallback:
+ * 1) SET_ALARM_CLOCK (true Android alarm clock — bypasses Doze & wakes lock screen)
+ * 2) SET_AND_ALLOW_WHILE_IDLE (works even if user hasn't granted Exact Alarm yet)
+ * 3) Default WorkManager trigger (last resort, never silently drops the reminder)
+ */
+async function createNotifeeTriggerWithFallback(notificationObj, { timestamp, repeatFrequency, isAlarm }) {
+  const { TriggerType, AlarmType } = NotifeeEnums;
+  const base = {
+    type: TriggerType.TIMESTAMP,
+    timestamp,
+    ...(repeatFrequency !== undefined ? { repeatFrequency } : {}),
+  };
+
+  const attempts = [];
+  if (isAlarm && AlarmType?.SET_ALARM_CLOCK !== undefined) {
+    attempts.push({ ...base, alarmManager: { type: AlarmType.SET_ALARM_CLOCK } });
+  }
+  if (AlarmType?.SET_AND_ALLOW_WHILE_IDLE !== undefined) {
+    attempts.push({ ...base, alarmManager: { type: AlarmType.SET_AND_ALLOW_WHILE_IDLE } });
+  } else {
+    attempts.push({ ...base, alarmManager: { allowWhileIdle: true } });
+  }
+  attempts.push(base);
+
+  let lastError = null;
+  for (const trigger of attempts) {
+    try {
+      return await Notifee.createTriggerNotification(notificationObj, trigger);
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  throw lastError || new Error('Notifee trigger scheduling failed');
+}
+
+/**
  * Schedule a daily repeating alarm/reminder.
  */
 export async function scheduleDailyReminder({
@@ -308,13 +344,9 @@ export async function scheduleDailyReminder({
   if (isNotifeeAvailable()) {
     try {
       const channelId = await ensureActiveAlarmChannel();
-      const { TriggerType, RepeatFrequency, AlarmType } = NotifeeEnums;
+      const { RepeatFrequency } = NotifeeEnums;
       const timestamp = nextDailyTimestamp(hour, minute);
-      const alarmManagerConfig =
-        isAlarm && AlarmType?.SET_ALARM_CLOCK !== undefined
-          ? { allowWhileIdle: true, type: AlarmType.SET_ALARM_CLOCK }
-          : { allowWhileIdle: true };
-      const id = await Notifee.createTriggerNotification(
+      const id = await createNotifeeTriggerWithFallback(
         {
           title,
           body,
@@ -322,10 +354,9 @@ export async function scheduleDailyReminder({
           android: buildNotifeeAndroidConfig({ channelId, isAlarm }),
         },
         {
-          type: TriggerType.TIMESTAMP,
           timestamp,
           repeatFrequency: RepeatFrequency.DAILY,
-          alarmManager: alarmManagerConfig,
+          isAlarm,
         }
       );
       return id;
@@ -388,15 +419,9 @@ export async function scheduleDelayedNotification({
         return await Notifee.displayNotification(notificationObj);
       }
 
-      const { TriggerType, AlarmType } = NotifeeEnums;
-      const alarmManagerConfig =
-        isAlarm && AlarmType?.SET_ALARM_CLOCK !== undefined
-          ? { allowWhileIdle: true, type: AlarmType.SET_ALARM_CLOCK }
-          : { allowWhileIdle: true };
-      return await Notifee.createTriggerNotification(notificationObj, {
-        type: TriggerType.TIMESTAMP,
+      return await createNotifeeTriggerWithFallback(notificationObj, {
         timestamp: Date.now() + seconds * 1000,
-        alarmManager: alarmManagerConfig,
+        isAlarm,
       });
     } catch (error) {
       console.warn('[NotificationService] Notifee delayed trigger failed', error);
@@ -439,6 +464,7 @@ export async function scheduleDelayedNotification({
  * Fire a full-strength looping alarm `delaySeconds` from now on the active tone.
  */
 export async function testAlarmNow({ title, body, delaySeconds = 5 } = {}) {
+  await requestPermissions().catch(() => {});
   return scheduleDelayedNotification({
     title: title ?? 'تذكير الدواء — تجربة',
     body: body ?? 'هذا تنبيه تجريبي. سيتكرر كجرس المنبه الحقيقي.',
