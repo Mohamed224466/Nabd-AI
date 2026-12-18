@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Image, Pressable, SafeAreaView, StyleSheet, Text, Vibration, View } from 'react-native';
+import { Animated, Image, Pressable, StyleSheet, Text, Vibration, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useAudioPlayer } from 'expo-audio';
@@ -8,9 +9,14 @@ import { useI18n, formatTimeLabel } from '../i18n';
 import { Layout } from '../constants/Layout';
 import Panel from '../components/Panel';
 import AppButton from '../components/AppButton';
-import { getSelectedAlarmSource, scheduleDelayedNotification } from '../services/NotificationService';
+import {
+  cancelDisplayedAlarm,
+  getSelectedAlarmSource,
+  scheduleBeforeMealEatReminder,
+  scheduleDelayedNotification,
+} from '../services/NotificationService';
 import { getMedicationById, markDoseTaken, snoozeDose } from '../services/StorageService';
-import { parseTimeParts } from '../types';
+import { deriveMealTime, parseTimeParts } from '../types';
 
 const COUNTDOWN_SECONDS = 120;
 
@@ -35,6 +41,21 @@ function getRelationText(med, t) {
   }
 }
 
+function buildTestMedication(t) {
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2, '0');
+  const mm = String(now.getMinutes()).padStart(2, '0');
+  return {
+    id: '__test_alarm__',
+    name: t('settings.testAlarmNow'),
+    dosage: t('alarm.alertSubtitle'),
+    form: 'pill',
+    doseTime: `${hh}:${mm}`,
+    foodRelation: 'none',
+    isTest: true,
+  };
+}
+
 export default function AlarmScreen() {
   const navigation = useNavigation();
   const route = useRoute();
@@ -43,7 +64,9 @@ export default function AlarmScreen() {
   const { theme, soundEnabled, vibrationEnabled } = useTheme();
   const { t } = useI18n();
 
-  const [medication, setMedication] = useState(params.medication || null);
+  const [medication, setMedication] = useState(
+    params.medication || (params.testAlarm ? buildTestMedication(t) : null)
+  );
   const [phase, setPhase] = useState('alert'); // 'alert' | 'standby'
   const [remaining, setRemaining] = useState(COUNTDOWN_SECONDS);
   const [snoozeOpen, setSnoozeOpen] = useState(false);
@@ -75,7 +98,14 @@ export default function AlarmScreen() {
   }, [player, sound]);
 
   useEffect(() => {
-    if (params.medication) return;
+    if (params.medication) {
+      setMedication(params.medication);
+      return;
+    }
+    if (params.testAlarm && !params.medicationId) {
+      setMedication(buildTestMedication(t));
+      return;
+    }
     let cancelled = false;
     if (params.medicationId) {
       getMedicationById(params.medicationId).then((med) => {
@@ -85,7 +115,7 @@ export default function AlarmScreen() {
     return () => {
       cancelled = true;
     };
-  }, [params.medication, params.medicationId]);
+  }, [params.medication, params.medicationId, params.testAlarm, t]);
 
   useEffect(() => {
     if (!medication) return;
@@ -126,10 +156,15 @@ export default function AlarmScreen() {
       setRemaining(left);
       if (left <= 0) {
         setReAlertNotice(true);
+        setPhase('alert');
         scheduleDelayedNotification({
           title: `${t('app.name')}: ${medication.name}`,
           body: `${medication.dosage || medication.form}`,
           minutes: 0,
+          data: {
+            type: 'medication-reminder',
+            ...(medication.isTest ? { testAlarm: true } : { medicationId: medication.id }),
+          },
         });
         endAtRef.current = Date.now() + COUNTDOWN_SECONDS * 1000;
         setRemaining(COUNTDOWN_SECONDS);
@@ -171,29 +206,49 @@ export default function AlarmScreen() {
     };
   }, [player]);
 
+  const activeDoseTime = params.doseTime || medication?.doseTime || '08:00';
+  const activeNotificationId = params.notificationId || null;
+
+  function handleMute() {
+    cancelDisplayedAlarm(activeNotificationId).catch(() => {});
+    setPhase('standby');
+  }
+
   function handleSnooze(minutes) {
+    cancelDisplayedAlarm(activeNotificationId).catch(() => {});
     if (medication) {
       scheduleDelayedNotification({
         title: `${t('app.name')}: ${medication.name}`,
         body: `${t('alarm.snoozeButton')} ${minutes} min — ${medication.dosage || medication.form}`,
         minutes,
-        data: { type: 'medication-reminder', medicationId: medication.id },
+        data: {
+          type: 'medication-reminder',
+          ...(medication.isTest
+            ? { testAlarm: 'true' }
+            : { medicationId: medication.id, doseTime: activeDoseTime }),
+        },
       });
-      snoozeDose(medication.id, minutes);
+      if (!medication.isTest) {
+        snoozeDose(medication.id, minutes, activeDoseTime);
+      }
     }
     navigation.goBack();
   }
 
   async function handleTaken() {
-    if (medication) {
-      await markDoseTaken(medication.id);
+    await cancelDisplayedAlarm(activeNotificationId);
+    if (medication && !medication.isTest) {
+      await markDoseTaken(medication.id, activeDoseTime);
+      if (medication.foodRelation === 'before_meal') {
+        await scheduleBeforeMealEatReminder(medication, t);
+      }
     }
     navigation.goBack();
   }
 
   if (!medication) {
     return (
-      <SafeAreaView style={[styles.safe, { backgroundColor: theme.background }]} edges={['top']}>
+      <SafeAreaView style={[styles.safe, { backgroundColor: theme.background }]} edges={['top', 'bottom']}>
         <View style={styles.centerWrap}>
           <Panel tone="surface" style={styles.unavailablePanel}>
             <View style={[styles.unavailableIcon, { backgroundColor: theme.surfaceVariant }]}>
@@ -212,12 +267,13 @@ export default function AlarmScreen() {
     );
   }
 
-  const { hour, minute } = parseTimeParts(medication.doseTime);
-  const mealParts = medication.mealTime ? parseTimeParts(medication.mealTime) : null;
+  const { hour, minute } = parseTimeParts(activeDoseTime);
+  const derivedMeal = deriveMealTime({ ...medication, doseTime: activeDoseTime });
+  const mealParts = derivedMeal ? parseTimeParts(derivedMeal) : null;
   const pulseScale = pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 1.06] });
 
   return (
-    <SafeAreaView style={[styles.safe, { backgroundColor: theme.background }]} edges={['top']}>
+    <SafeAreaView style={[styles.safe, { backgroundColor: theme.background }]} edges={['top', 'bottom']}>
       <View style={styles.content}>
         {phase === 'alert' ? (
           <>
@@ -297,7 +353,7 @@ export default function AlarmScreen() {
                 variant="primary"
                 icon="bell-off-outline"
                 label={t('alarm.stopSoundButton')}
-                onPress={() => setPhase('standby')}
+                onPress={handleMute}
               />
               <AppButton
                 variant="secondary"
@@ -340,6 +396,14 @@ export default function AlarmScreen() {
                 label={t('alarm.takenButton')}
                 onPress={handleTaken}
               />
+              {medication.foodRelation === 'after_meal' ? (
+                <AppButton
+                  variant="neutral"
+                  icon="silverware-fork-knife"
+                  label={t('alarm.stillEatingButton', { mins: medication.mealExtendMins ?? 10 })}
+                  onPress={() => handleSnooze(medication.mealExtendMins ?? 10)}
+                />
+              ) : null}
               <AppButton
                 variant="secondary"
                 icon="alarm-snooze"

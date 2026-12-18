@@ -27,9 +27,12 @@ function ensureDirectory() {
   return dir;
 }
 
-function uniqueName(prefix, sourceUri) {
-  const ext = (String(sourceUri).split('.').pop() || 'bin').toLowerCase().slice(0, 5);
-  const safeExt = /^[a-z0-9]+$/.test(ext) ? ext : 'bin';
+function uniqueName(prefix, nameOrUri) {
+  const clean = String(nameOrUri || '').split('?')[0].split('#')[0];
+  const lastSegment = clean.split('/').pop() || '';
+  const dotIndex = lastSegment.lastIndexOf('.');
+  const rawExt = dotIndex >= 0 ? lastSegment.slice(dotIndex + 1).toLowerCase().slice(0, 6) : '';
+  const safeExt = /^[a-z0-9]+$/.test(rawExt) ? rawExt : 'bin';
   return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}.${safeExt}`;
 }
 
@@ -38,28 +41,26 @@ function uniqueName(prefix, sourceUri) {
  * Returns null when the source cannot be read, so callers can keep the previous
  * value instead of persisting a dangling reference.
  */
-export async function persistPickedFile(sourceUri, { prefix = 'file' } = {}) {
+export async function persistPickedFile(sourceUri, { prefix = 'file', fileName = null } = {}) {
   if (!sourceUri) return null;
   try {
     const source = new File(sourceUri);
-    if (!source.exists) return null;
-
     const dir = ensureDirectory();
-    const target = dir.createFile(uniqueName(prefix, sourceUri), null);
-    await source.copy(target);
-    return target.uri;
+    const target = new File(dir, uniqueName(prefix, fileName || sourceUri));
+    await source.copy(target, { overwrite: true });
+    return target.exists ? target.uri : null;
   } catch (error) {
     console.warn('[MediaService] persistPickedFile failed', error);
     return null;
   }
 }
 
-export function persistPickedImage(sourceUri) {
-  return persistPickedFile(sourceUri, { prefix: IMAGE_PREFIX });
+export function persistPickedImage(sourceUri, fileName = null) {
+  return persistPickedFile(sourceUri, { prefix: IMAGE_PREFIX, fileName });
 }
 
-export function persistPickedSound(sourceUri) {
-  return persistPickedFile(sourceUri, { prefix: SOUND_PREFIX });
+export function persistPickedSound(sourceUri, fileName = null) {
+  return persistPickedFile(sourceUri, { prefix: SOUND_PREFIX, fileName });
 }
 
 export function deleteMediaFile(uri) {

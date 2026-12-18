@@ -42,7 +42,7 @@ export default function AppButton({
   const bg = vc.bg(theme);
   const textCol = vc.text(theme);
   const borderColor = vc.border(theme);
-  const height = small ? 36 : 50;
+  const minHeight = small ? 40 : 50;
   const radius = 16;
 
   return (
@@ -58,7 +58,7 @@ export default function AppButton({
           backgroundColor: bg,
           borderColor,
           borderRadius: radius,
-          height,
+          minHeight,
           opacity: pressed ? 0.88 : 1,
           transform: [{ scale: pressed ? 0.98 : 1 }],
         },
@@ -72,9 +72,19 @@ export default function AppButton({
       {...rest}
     >
       {icon ? (
-        <MaterialCommunityIcons name={icon} size={small ? 18 : 22} color={textCol} style={label ? styles.gap : undefined} />
+        <MaterialCommunityIcons name={icon} size={small ? 18 : 22} color={textCol} />
       ) : null}
-      {label ? <Text style={[styles.label, { color: textCol, fontSize: small ? 13 : 15 }]}>{label}</Text> : null}
+      {label ? (
+        <Text
+          style={[
+            styles.label,
+            { color: textCol, fontSize: small ? 13 : 15, lineHeight: small ? 18 : 21 },
+          ]}
+          numberOfLines={2}
+        >
+          {label}
+        </Text>
+      ) : null}
     </Pressable>
   );
 }
@@ -84,15 +94,17 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    gap: 8,
+    overflow: 'hidden',
   },
   restShadow: { ...Layout.elevation1 },
   pressedShadow: { ...Layout.elevation1, shadowOpacity: 0.02, elevation: 1 },
-  normalPad: { paddingHorizontal: 20 },
-  smallPad: { paddingHorizontal: 12 },
-  gap: { marginRight: 8 },
+  normalPad: { paddingHorizontal: 16, paddingVertical: 10 },
+  smallPad: { paddingHorizontal: 12, paddingVertical: 8 },
   label: {
     fontWeight: '600',
     textAlign: 'center',
+    flexShrink: 1,
   },
   disabled: { opacity: 0.5 },
 });

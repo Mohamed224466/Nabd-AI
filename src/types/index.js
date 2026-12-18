@@ -5,6 +5,10 @@
 
 export {
   createMedication,
+  deriveMealTime,
+  normalizeDoseTimes,
+  getMedicationDoseTimes,
+  getDoseStatus,
   MEDICATION_FORMS,
   FOOD_RELATIONS,
   MEDICATION_STATUSES,

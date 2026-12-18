@@ -26,6 +26,8 @@ export const LAB_LEVELS = {
   UNKNOWN: 'unknown',
 };
 
+import { DEFAULT_PROFILE_ID } from './Profile';
+
 /** Create a LabTest entry. */
 export function createLabTest(partial = {}) {
   return {
@@ -40,6 +42,7 @@ export function createLabTest(partial = {}) {
     testedAt: partial.testedAt || new Date().toISOString().slice(0, 10),
     notes: partial.notes || '',
     attachments: partial.attachments || [],
+    profileId: partial.profileId || DEFAULT_PROFILE_ID,
     createdAt: partial.createdAt || new Date().toISOString(),
   };
 }

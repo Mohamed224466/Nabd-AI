@@ -1,5 +1,17 @@
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Image, Platform, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Alert,
+  Image,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import DateTimePicker from '@react-native-community/datetimepicker';
@@ -9,15 +21,32 @@ import { useI18n, formatTimeLabel } from '../i18n';
 import { Layout } from '../constants/Layout';
 import Panel from '../components/Panel';
 import AppButton from '../components/AppButton';
-import { createMedication, FOOD_RELATIONS, MEDICATION_FORMS } from '../types';
+import {
+  addMinutesToTime,
+  createMedication,
+  FOOD_RELATIONS,
+  getMedicationDoseTimes,
+  MEDICATION_FORMS,
+  normalizeDoseTimes,
+  parseTimeParts,
+} from '../types';
 import { DEFAULT_PROFILE_ID } from '../types/Profile';
 import {
   cancelReminders,
   requestPermissions,
-  scheduleDailyReminder,
+  scheduleMedicationReminders,
 } from '../services/NotificationService';
 import { deleteMediaFile, persistPickedImage } from '../services/MediaService';
-import { getProfiles, saveMedication } from '../services/StorageService';
+import { deleteMedication, getProfiles, saveMedication } from '../services/StorageService';
+
+const FREQUENCY_PRESETS = [
+  { count: 1, key: 'add.freq1', times: ['08:00'] },
+  { count: 2, key: 'add.freq2', times: ['08:00', '20:00'] },
+  { count: 3, key: 'add.freq3', times: ['08:00', '14:00', '20:00'] },
+  { count: 4, key: 'add.freq4', times: ['08:00', '12:00', '16:00', '20:00'] },
+];
+
+const MAX_DAILY_DOSES = 6;
 
 const RELATION_ICONS = {
   before_meal: 'coffee-outline',
@@ -96,14 +125,13 @@ export default function AddMedicationScreen() {
   const [name, setName] = useState('');
   const [dosage, setDosage] = useState('');
   const [form, setForm] = useState(MEDICATION_FORMS[0]);
-  const [hour, setHour] = useState(8);
-  const [minute, setMinute] = useState(0);
+  const [doseTimes, setDoseTimes] = useState(['08:00']);
+  const [editingTimeIndex, setEditingTimeIndex] = useState(null);
   const [foodRelation, setFoodRelation] = useState('none');
   const [waitAfterMins, setWaitAfterMins] = useState(defaultWaitBeforeMeal);
   const [mealDurationMins, setMealDurationMins] = useState(defaultMealDuration);
   const [mealExtendMins, setMealExtendMins] = useState(10);
   const [postMealWaitMins, setPostMealWaitMins] = useState(defaultWaitAfterMeal);
-  const [showTimePicker, setShowTimePicker] = useState(false);
   const [nameError, setNameError] = useState(false);
   const [focusedInput, setFocusedInput] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -131,11 +159,7 @@ export default function AddMedicationScreen() {
     setName(editing.name || '');
     setDosage(editing.dosage || '');
     setForm(editing.form || MEDICATION_FORMS[0]);
-    if (editing.doseTime) {
-      const [h, m] = editing.doseTime.split(':').map(Number);
-      setHour(h);
-      setMinute(m);
-    }
+    setDoseTimes(getMedicationDoseTimes(editing));
     setFoodRelation(editing.foodRelation || 'none');
     setWaitAfterMins(editing.waitAfterMins ?? 30);
     setMealDurationMins(editing.mealDurationMins ?? 25);
@@ -193,13 +217,51 @@ export default function AddMedicationScreen() {
     setPhotoError(null);
   }
 
-  const doseTime = `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+  function handleSelectFrequency(preset) {
+    setEditingTimeIndex(null);
+    setDoseTimes([...preset.times]);
+  }
+
+  function handleAddDoseTime() {
+    if (doseTimes.length >= MAX_DAILY_DOSES) return;
+    const last = doseTimes[doseTimes.length - 1] || '08:00';
+    const next = addMinutesToTime(last, 240);
+    setDoseTimes((prev) => [...prev, next]);
+  }
+
+  function handleRemoveDoseTime(index) {
+    if (doseTimes.length <= 1) return;
+    setEditingTimeIndex(null);
+    setDoseTimes((prev) => prev.filter((_, i) => i !== index));
+  }
 
   function handleTimeChange(event, date) {
-    if (Platform.OS === 'android') setShowTimePicker(false);
-    if (!date) return;
-    setHour(date.getHours());
-    setMinute(date.getMinutes());
+    const idx = editingTimeIndex;
+    if (Platform.OS === 'android') setEditingTimeIndex(null);
+    if (!date || idx == null) return;
+    const formatted = `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+    setDoseTimes((prev) => prev.map((tStr, i) => (i === idx ? formatted : tStr)));
+  }
+
+  function handleDeleteEditing() {
+    if (!editing) return;
+    Alert.alert(
+      t('home.deleteConfirmTitle', { name: editing.name }),
+      t('home.deleteConfirmBody'),
+      [
+        { text: t('alarm.cancel'), style: 'cancel' },
+        {
+          text: t('home.deleteMed'),
+          style: 'destructive',
+          onPress: async () => {
+            await cancelReminders(editing.notificationIds || []);
+            if (editing.imageUri) deleteMediaFile(editing.imageUri);
+            await deleteMedication(editing.id);
+            navigation.goBack();
+          },
+        },
+      ]
+    );
   }
 
   async function handleSave() {
@@ -209,12 +271,25 @@ export default function AddMedicationScreen() {
     }
     setSaving(true);
     try {
+      const normalizedTimes = normalizeDoseTimes(doseTimes, '08:00');
       const medication = createMedication({
-        ...(editing ? { id: editing.id, notificationIds: editing.notificationIds || [] } : {}),
+        ...(editing
+          ? {
+              id: editing.id,
+              notificationIds: editing.notificationIds || [],
+              status: editing.status,
+              statusDate: editing.statusDate,
+              doseStatuses: editing.doseStatuses,
+              color: editing.color,
+              stockCount: editing.stockCount,
+              createdAt: editing.createdAt,
+            }
+          : {}),
         name: name.trim(),
         dosage: dosage.trim(),
         form,
-        doseTime,
+        doseTime: normalizedTimes[0],
+        doseTimes: normalizedTimes,
         foodRelation,
         waitAfterMins,
         mealDurationMins,
@@ -228,17 +303,9 @@ export default function AddMedicationScreen() {
       try {
         const granted = await requestPermissions();
         if (granted) {
-          await cancelReminders(medication.notificationIds);
-          const nid = await scheduleDailyReminder({
-            title: `${t('app.name')}: ${medication.name}`,
-            body: `${medication.dosage || medication.form} — ${t(`relation.${medication.foodRelation}`)}`,
-            hour,
-            minute,
-          });
-          if (nid) {
-            medication.notificationIds = [nid];
-            await saveMedication(medication);
-          }
+          const scheduledIds = await scheduleMedicationReminders(medication, t);
+          medication.notificationIds = scheduledIds;
+          await saveMedication(medication);
         }
       } catch (error) {
         console.warn('[AddMedication] notification scheduling failed', error);
@@ -258,7 +325,7 @@ export default function AddMedicationScreen() {
   };
 
   return (
-    <SafeAreaView style={[styles.safe, { backgroundColor: theme.background }]} edges={['top']}>
+    <SafeAreaView style={[styles.safe, { backgroundColor: theme.background }]} edges={['top', 'bottom']}>
       <View style={styles.header}>
         <Text style={[styles.title, { color: theme.onBackground }]}>
           {editing ? t('add.editTitle') : t('add.title')}
@@ -448,38 +515,126 @@ export default function AddMedicationScreen() {
         </View>
 
         <View style={styles.section}>
-          <FieldLabel text={t('add.doseTimeLabel')} />
-          <Pressable
-            style={[styles.timeField, { backgroundColor: theme.surface, borderColor: focusedInput === 'time' ? theme.primary : theme.outlineVariant }]}
-            onPress={() => setShowTimePicker(true)}
-            onFocus={() => setFocusedInput('time')}
-            onBlur={() => setFocusedInput(null)}
-            accessibilityRole="button"
-          >
-            <MaterialCommunityIcons name="clock-outline" size={Layout.iconMd} color={theme.primary} />
-            <Text style={[styles.timeText, { color: theme.onSurface }]}>{formatTimeLabel(hour, minute, t)}</Text>
-            <MaterialCommunityIcons name="chevron-down" size={Layout.iconMd} color={theme.onSurfaceVariant} />
-          </Pressable>
-          {showTimePicker ? (
-            <View>
-              <DateTimePicker
-                value={new Date(2000, 0, 1, hour, minute)}
-                mode="time"
-                is24Hour={false}
-                display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-                onChange={handleTimeChange}
-                themeVariant={theme.key === 'dark' ? 'dark' : 'light'}
-              />
-              {Platform.OS === 'ios' ? (
-                <AppButton
-                  variant="neutral"
-                  small
-                  label={t('add.done')}
-                  onPress={() => setShowTimePicker(false)}
-                  style={styles.timeDone}
-                />
-              ) : null}
-            </View>
+          <FieldLabel text={t('add.frequencyLabel')} />
+          <View style={styles.chipWrap}>
+            {FREQUENCY_PRESETS.map((preset) => {
+              const selected = doseTimes.length === preset.count;
+              return (
+                <Pressable
+                  key={preset.count}
+                  onPress={() => handleSelectFrequency(preset)}
+                  style={[
+                    styles.chip,
+                    {
+                      backgroundColor: selected ? theme.primaryContainer : theme.surface,
+                      borderColor: selected ? theme.primary : theme.outlineVariant,
+                    },
+                  ]}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected }}
+                >
+                  <Text
+                    style={[
+                      styles.chipLabel,
+                      { color: selected ? theme.onPrimaryContainer : theme.onSurfaceVariant },
+                    ]}
+                  >
+                    {t(preset.key)}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
+
+        <View style={styles.section}>
+          <FieldLabel text={doseTimes.length > 1 ? t('add.doseTimesLabel') : t('add.doseTimeLabel')} />
+          <View style={styles.doseTimeList}>
+            {doseTimes.map((timeStr, idx) => {
+              const { hour: slotHour, minute: slotMinute } = parseTimeParts(timeStr);
+              const isOpen = editingTimeIndex === idx;
+              return (
+                <View key={`slot-${idx}`} style={styles.doseTimeItem}>
+                  <View style={styles.doseTimeRow}>
+                    <Pressable
+                      style={[
+                        styles.timeField,
+                        styles.timeFieldFlex,
+                        {
+                          backgroundColor: theme.surface,
+                          borderColor: isOpen ? theme.primary : theme.outlineVariant,
+                        },
+                      ]}
+                      onPress={() => setEditingTimeIndex(isOpen ? null : idx)}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${t('add.doseSlot', { index: idx + 1 })} ${formatTimeLabel(slotHour, slotMinute, t)}`}
+                    >
+                      <MaterialCommunityIcons name="clock-outline" size={Layout.iconMd} color={theme.primary} />
+                      <View style={styles.timeTextWrap}>
+                        {doseTimes.length > 1 ? (
+                          <Text style={[styles.doseSlotCaption, { color: theme.onSurfaceVariant }]}>
+                            {t('add.doseSlot', { index: idx + 1 })}
+                          </Text>
+                        ) : null}
+                        <Text style={[styles.timeText, { color: theme.onSurface }]}>
+                          {formatTimeLabel(slotHour, slotMinute, t)}
+                        </Text>
+                      </View>
+                      <MaterialCommunityIcons name="chevron-down" size={Layout.iconMd} color={theme.onSurfaceVariant} />
+                    </Pressable>
+                    {doseTimes.length > 1 ? (
+                      <Pressable
+                        onPress={() => handleRemoveDoseTime(idx)}
+                        style={({ pressed }) => [
+                          styles.removeTimeBtn,
+                          {
+                            backgroundColor: theme.surfaceVariant,
+                            borderColor: theme.outlineVariant,
+                            opacity: pressed ? 0.8 : 1,
+                          },
+                        ]}
+                        accessibilityRole="button"
+                        accessibilityLabel={t('add.removeTime')}
+                        hitSlop={6}
+                      >
+                        <MaterialCommunityIcons name="close" size={Layout.iconSm} color={theme.error} />
+                      </Pressable>
+                    ) : null}
+                  </View>
+                  {isOpen ? (
+                    <View>
+                      <DateTimePicker
+                        value={new Date(2000, 0, 1, slotHour, slotMinute)}
+                        mode="time"
+                        is24Hour={false}
+                        display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+                        onChange={handleTimeChange}
+                        themeVariant={theme.isDark || theme.key === 'dark' ? 'dark' : 'light'}
+                      />
+                      {Platform.OS === 'ios' ? (
+                        <AppButton
+                          variant="neutral"
+                          small
+                          label={t('add.done')}
+                          onPress={() => setEditingTimeIndex(null)}
+                          style={styles.timeDone}
+                        />
+                      ) : null}
+                    </View>
+                  ) : null}
+                </View>
+              );
+            })}
+          </View>
+          {doseTimes.length < MAX_DAILY_DOSES ? (
+            <AppButton
+              variant="secondary"
+              small
+              icon="clock-plus-outline"
+              label={t('add.addTime')}
+              onPress={handleAddDoseTime}
+              style={styles.addTimeBtn}
+            />
           ) : null}
         </View>
 
@@ -586,13 +741,24 @@ export default function AddMedicationScreen() {
             <Text style={[styles.saveWrapperText, { color: theme.onSurfaceVariant }]}>{t('add.saving')}</Text>
           </View>
         ) : (
-          <AppButton
-            variant="primary"
-            icon={editing ? 'content-save-edit' : 'plus'}
-            label={editing ? t('add.saveEdit') : t('add.save')}
-            onPress={handleSave}
-            style={styles.saveButton}
-          />
+          <>
+            <AppButton
+              variant="primary"
+              icon={editing ? 'content-save-edit' : 'plus'}
+              label={editing ? t('add.saveEdit') : t('add.save')}
+              onPress={handleSave}
+              style={styles.saveButton}
+            />
+            {editing ? (
+              <AppButton
+                variant="danger"
+                icon="trash-can-outline"
+                label={t('add.deleteMed')}
+                onPress={handleDeleteEditing}
+                style={styles.deleteButton}
+              />
+            ) : null}
+          </>
         )}
       </ScrollView>
     </SafeAreaView>
@@ -658,16 +824,32 @@ const styles = StyleSheet.create({
   },
   photoNote: { fontSize: Layout.fontXs, marginTop: Layout.xs, lineHeight: Layout.fontXs * 1.6 },
 
+  doseTimeList: { gap: Layout.sm },
+  doseTimeItem: { gap: Layout.xs },
+  doseTimeRow: { flexDirection: 'row', alignItems: 'center', gap: Layout.sm },
   timeField: {
-    height: 56,
+    minHeight: 56,
     borderRadius: 12,
     borderWidth: 1,
     paddingHorizontal: Layout.md,
+    paddingVertical: Layout.xs,
     flexDirection: 'row',
     alignItems: 'center',
     gap: Layout.sm,
   },
-  timeText: { flex: 1, fontSize: Layout.fontMd, fontWeight: '600' },
+  timeFieldFlex: { flex: 1 },
+  timeTextWrap: { flex: 1 },
+  doseSlotCaption: { fontSize: Layout.fontXs, fontWeight: '600' },
+  timeText: { fontSize: Layout.fontMd, fontWeight: '600' },
+  removeTimeBtn: {
+    width: 44,
+    height: 44,
+    borderRadius: Layout.radiusFull,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  addTimeBtn: { marginTop: Layout.sm, alignSelf: 'flex-start' },
   timeDone: { alignSelf: 'flex-start', marginTop: Layout.sm, minWidth: 96 },
 
   relationGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: Layout.sm },
@@ -721,6 +903,7 @@ const styles = StyleSheet.create({
   infoText: { flex: 1, fontSize: Layout.fontSm, lineHeight: 20 },
 
   saveButton: { marginTop: Layout.xs },
+  deleteButton: { marginTop: Layout.sm },
   saveWrapper: {
     flexDirection: 'row',
     alignItems: 'center',

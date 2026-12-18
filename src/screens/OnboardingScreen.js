@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Animated, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import Screen from '../components/Screen';
 import Panel from '../components/Panel';
@@ -20,9 +20,25 @@ export default function OnboardingScreen({ onComplete }) {
   const { theme } = useTheme();
   const { t } = useI18n();
   const [name, setName] = useState('');
+  const [age, setAge] = useState('');
   const [agreed, setAgreed] = useState(false);
   const [nameError, setNameError] = useState(false);
   const [saving, setSaving] = useState(false);
+  const pulse = useRef(new Animated.Value(1)).current;
+
+  useEffect(() => {
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulse, { toValue: 1.08, duration: 220, useNativeDriver: true }),
+        Animated.timing(pulse, { toValue: 1.0, duration: 200, useNativeDriver: true }),
+        Animated.timing(pulse, { toValue: 1.05, duration: 180, useNativeDriver: true }),
+        Animated.timing(pulse, { toValue: 1.0, duration: 220, useNativeDriver: true }),
+        Animated.delay(900),
+      ])
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [pulse]);
 
   const trimmed = name.trim();
   const canStart = trimmed.length > 0 && agreed && !saving;
@@ -34,7 +50,7 @@ export default function OnboardingScreen({ onComplete }) {
     }
     setSaving(true);
     try {
-      await completeOnboarding(trimmed);
+      await completeOnboarding(trimmed, age.trim() || null);
       onComplete?.();
     } catch (error) {
       console.warn('[Onboarding] could not complete onboarding', error);
@@ -43,8 +59,15 @@ export default function OnboardingScreen({ onComplete }) {
   }
 
   return (
-    <Screen>
+    <Screen edges={['top', 'bottom']}>
       <View style={styles.header}>
+        <View style={[styles.logoFrame, { backgroundColor: '#FFFFFF', borderColor: theme.border }]}>
+          <Animated.Image
+            source={require('../../assets/icon.png')}
+            style={[styles.logoImg, { transform: [{ scale: pulse }] }]}
+            resizeMode="contain"
+          />
+        </View>
         <Text style={[styles.title, { color: theme.onSurface }]}>{t('onboarding.title')}</Text>
         <Text style={[styles.subtitle, { color: theme.onSurfaceVariant }]}>
           {t('onboarding.subtitle')}
@@ -94,6 +117,25 @@ export default function OnboardingScreen({ onComplete }) {
             },
           ]}
           accessibilityLabel={t('onboarding.nameLabel')}
+          returnKeyType="done"
+        />
+        <Text style={[styles.fieldLabel, { color: theme.onSurfaceVariant, marginTop: Layout.md }]}>
+          {t('profile.ageLabel')}
+        </Text>
+        <TextInput
+          value={age}
+          onChangeText={(text) => setAge(text.replace(/[^0-9]/g, '').slice(0, 3))}
+          placeholder={t('profile.agePlaceholder')}
+          placeholderTextColor={theme.onSurfaceVariant}
+          keyboardType="number-pad"
+          style={[
+            styles.input,
+            {
+              color: theme.onSurface,
+              backgroundColor: theme.surfaceVariant,
+              borderColor: theme.outlineVariant,
+            },
+          ]}
           returnKeyType="done"
         />
         {nameError ? (
@@ -147,7 +189,23 @@ export default function OnboardingScreen({ onComplete }) {
 
 const styles = StyleSheet.create({
   header: {
+    alignItems: 'center',
     marginBottom: Layout.md,
+  },
+  logoFrame: {
+    width: 88,
+    height: 88,
+    borderRadius: 24,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
+    marginBottom: Layout.md,
+    ...Layout.elevation1,
+  },
+  logoImg: {
+    width: 78,
+    height: 78,
   },
   title: {
     fontSize: Layout.fontXxl,

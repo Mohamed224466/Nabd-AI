@@ -30,6 +30,8 @@ export const VITAL_TYPES = [
   { key: 'respiratoryRate', label: 'التنفس', unit: '/min', icon: 'pulse' },
 ];
 
+import { DEFAULT_PROFILE_ID } from './Profile';
+
 /** Create a VitalReading entry. */
 export function createVitalReading(partial = {}) {
   return {
@@ -40,5 +42,6 @@ export function createVitalReading(partial = {}) {
     level: partial.level || 'normal',
     measuredAt: partial.measuredAt || new Date().toISOString(),
     notes: partial.notes || '',
+    profileId: partial.profileId || DEFAULT_PROFILE_ID,
   };
 }

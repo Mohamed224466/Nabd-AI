@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Alert, Modal, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import * as DocumentPicker from 'expo-document-picker';
@@ -20,9 +21,15 @@ import {
   setAlarmSoundPref,
 } from '../services/StorageService';
 import { deleteMediaFile, persistPickedSound } from '../services/MediaService';
-import { ensureAndroidChannel, testAlarmNow } from '../services/NotificationService';
-import { createProfile } from '../types/Profile';
+import {
+  ensureAndroidChannel,
+  openBatteryOptimizationSettings,
+  openExactAlarmSettings,
+  testAlarmNow,
+} from '../services/NotificationService';
+import { checkForAppUpdate, openUpdateDownload } from '../services/UpdateService';
 import AppButton from '../components/AppButton';
+import AppGuideModal from '../components/AppGuideModal';
 
 /** Small coloured swatch circle to preview a theme's accent. */
 function ThemeSwatch({ color, size = 32 }) {
@@ -238,6 +245,43 @@ function AlarmSoundRow({ sound, label, description, selected, previewing, onSele
   );
 }
 
+/** Clean collapsible section card so Settings stays organized instead of a long wall. */
+function SettingsSection({ icon, title, subtitle, expanded, onToggle, theme, children }) {
+  return (
+    <View
+      style={[
+        styles.sectionCard,
+        { backgroundColor: theme.surface, borderColor: expanded ? theme.primary : theme.outlineVariant },
+      ]}
+    >
+      <Pressable
+        onPress={onToggle}
+        style={styles.sectionHeader}
+        accessibilityRole="button"
+        accessibilityState={{ expanded }}
+      >
+        <View style={[styles.sectionIconWrap, { backgroundColor: theme.primaryContainer }]}>
+          <MaterialCommunityIcons name={icon} size={22} color={theme.primary} />
+        </View>
+        <View style={styles.sectionHeaderText}>
+          <Text style={[styles.sectionCardTitle, { color: theme.onSurface }]}>{title}</Text>
+          {subtitle ? (
+            <Text style={[styles.sectionCardSub, { color: theme.onSurfaceVariant }]} numberOfLines={1}>
+              {subtitle}
+            </Text>
+          ) : null}
+        </View>
+        <MaterialCommunityIcons
+          name={expanded ? 'chevron-up' : 'chevron-down'}
+          size={22}
+          color={theme.onSurfaceVariant}
+        />
+      </Pressable>
+      {expanded ? <View style={[styles.sectionBody, { borderTopColor: theme.border }]}>{children}</View> : null}
+    </View>
+  );
+}
+
 /** Clean centered modal for privacy policy / terms of use. */
 function LegalModal({ visible, title, body, onClose }) {
   const { theme } = useTheme();
@@ -282,6 +326,8 @@ export default function SettingsScreen() {
 
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const [termsOpen, setTermsOpen] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
+  const [checkingUpdate, setCheckingUpdate] = useState(false);
 
   const themeKeys = Object.keys(themes);
   const labelFor = (key) => themes[key].label[lang === 'ar' ? 'ar' : 'en'] || key;
@@ -296,9 +342,11 @@ export default function SettingsScreen() {
   const [customNotice, setCustomNotice] = useState(null);
   const [profiles, setProfiles] = useState([]);
   const [profileName, setProfileName] = useState('');
+  const [profileAge, setProfileAge] = useState('');
   const [profileError, setProfileError] = useState(false);
   const [profileNotice, setProfileNotice] = useState(null);
   const [renaming, setRenaming] = useState(null);
+  const [openSection, setOpenSection] = useState('profiles');
   const statusTimerRef = useRef(null);
   const pendingTimerRef = useRef(null);
 
@@ -409,7 +457,7 @@ export default function SettingsScreen() {
       setCustomError(t('customTone.pickFailed'));
       return;
     }
-    const uri = await persistPickedSound(asset.uri);
+    const uri = await persistPickedSound(asset.uri, asset.name);
     if (!uri) {
       setCustomError(t('customTone.importedError'));
       return;
@@ -448,10 +496,12 @@ export default function SettingsScreen() {
       setProfileError(true);
       return;
     }
-    const profile = createProfile(trimmed, profiles.length);
-    await saveProfile(profile);
-    setProfiles((prev) => [...prev, profile]);
+    const saved = await saveProfile({ name: trimmed, age: profileAge.trim() || null });
+    if (saved) {
+      setProfiles((prev) => [...prev, saved]);
+    }
     setProfileName('');
+    setProfileAge('');
     setProfileError(false);
   }
 
@@ -463,7 +513,7 @@ export default function SettingsScreen() {
     }
     const target = profiles.find((item) => item.id === renaming.id);
     if (!target) return;
-    const updated = await renameProfile(target.id, trimmed);
+    const updated = await renameProfile(target.id, trimmed, renaming.age ?? null);
     if (updated) {
       setProfiles((prev) => prev.map((item) => (item.id === target.id ? updated : item)));
     }
@@ -489,6 +539,55 @@ export default function SettingsScreen() {
     ]);
   }
 
+  async function handleCheckUpdates() {
+    if (checkingUpdate) return;
+    setCheckingUpdate(true);
+    try {
+      const res = await checkForAppUpdate();
+      if (res.status === 'update_available') {
+        Alert.alert(
+          t('update.availableTitle', { version: res.latestVersion }),
+          res.notes || t('update.availableBody'),
+          [
+            { text: t('alarm.cancel'), style: 'cancel' },
+            {
+              text: t('update.downloadBtn'),
+              onPress: () => openUpdateDownload(res.downloadUrl),
+            },
+          ]
+        );
+      } else if (res.status === 'up_to_date') {
+        Alert.alert(t('update.upToDateTitle'), t('update.upToDateBody', { version: res.currentVersion }));
+      } else {
+        Alert.alert(t('update.portalTitle'), t('update.portalBody'), [
+          { text: t('alarm.cancel'), style: 'cancel' },
+          {
+            text: t('update.openPortalBtn'),
+            onPress: () => openUpdateDownload(res.downloadUrl),
+          },
+        ]);
+      }
+    } finally {
+      setCheckingUpdate(false);
+    }
+  }
+
+  async function handleOpenOverlayPermission() {
+    try {
+      await Linking.sendIntent('android.settings.action.MANAGE_OVERLAY_PERMISSION');
+    } catch {
+      Linking.openSettings().catch(() => {});
+    }
+  }
+
+  async function handleOpenFullScreenPermission() {
+    try {
+      await Linking.sendIntent('android.settings.MANAGE_APP_USE_FULL_SCREEN_INTENT');
+    } catch {
+      Linking.openSettings().catch(() => {});
+    }
+  }
+
   async function handleTestAlarm() {
     setTestPending(true);
     try {
@@ -508,13 +607,155 @@ export default function SettingsScreen() {
   }
 
   return (
-    <SafeAreaView style={[styles.safe, { backgroundColor: theme.background }]} edges={['top']}>
+    <SafeAreaView style={[styles.safe, { backgroundColor: theme.background }]} edges={['top', 'bottom']}>
       <View style={styles.header}>
         <Text style={[styles.title, { color: theme.onBackground }]}>{t('settings.title')}</Text>
       </View>
       <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+        {/* ── 1. Profiles & Patient Info (Name + Age) ── */}
+        <SettingsSection
+          icon="account-group-outline"
+          title={t('settings.groupProfiles')}
+          subtitle={t('profile.sectionSub')}
+          expanded={openSection === 'profiles'}
+          onToggle={() => setOpenSection((cur) => (cur === 'profiles' ? null : 'profiles'))}
+          theme={theme}
+        >
+          {profiles.length === 0 ? (
+            <Text style={[styles.emptyNote, { color: theme.onSurfaceVariant }]}>
+              {t('profile.empty')}
+            </Text>
+          ) : (
+            profiles.map((profile) => (
+              <View key={profile.id} style={styles.profileRow}>
+                <View
+                  style={[
+                    styles.profileDot,
+                    { backgroundColor: Colors.medAccents[profile.color] || theme.primary },
+                  ]}
+                />
+                <View style={styles.profileText}>
+                  <Text style={[styles.toggleLabel, { color: theme.onSurface }]} numberOfLines={1}>
+                    {profile.name}
+                    {profile.age ? ` — ${t('profile.yearsOld', { age: profile.age })}` : ''}
+                  </Text>
+                  {profile.isDefault ? (
+                    <Text style={[styles.toggleDesc, { color: theme.onSurfaceVariant }]}>
+                      {t('profile.default')}
+                    </Text>
+                  ) : null}
+                </View>
+                <Pressable
+                  style={({ pressed }) => [
+                    styles.previewBtn,
+                    {
+                      backgroundColor: theme.surfaceVariant,
+                      borderColor: theme.outlineVariant,
+                      opacity: pressed ? 0.8 : 1,
+                    },
+                  ]}
+                  onPress={() => {
+                    setProfileError(false);
+                    setRenaming({
+                      id: profile.id,
+                      name: profile.name,
+                      age: profile.age != null ? String(profile.age) : '',
+                    });
+                  }}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('profile.rename')}
+                  hitSlop={6}
+                >
+                  <MaterialCommunityIcons name="pencil-outline" size={Layout.iconSm} color={theme.primary} />
+                </Pressable>
+                <Pressable
+                  style={({ pressed }) => [
+                    styles.previewBtn,
+                    {
+                      backgroundColor: theme.surfaceVariant,
+                      borderColor: theme.outlineVariant,
+                      opacity: pressed ? 0.8 : profile.isDefault ? 0.4 : 1,
+                    },
+                  ]}
+                  onPress={() => handleDeleteProfile(profile)}
+                  disabled={profile.isDefault}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('profile.delete')}
+                  hitSlop={6}
+                >
+                  <MaterialCommunityIcons
+                    name="trash-can-outline"
+                    size={Layout.iconSm}
+                    color={profile.isDefault ? theme.onSurfaceVariant : theme.error}
+                  />
+                </Pressable>
+              </View>
+            ))
+          )}
 
-        {/* ── Theme ───────────────────────────────────── */}
+          <View style={styles.addProfileRow}>
+            <TextInput
+              value={profileName}
+              onChangeText={(text) => {
+                setProfileName(text);
+                if (profileError) setProfileError(false);
+              }}
+              placeholder={t('profile.addPlaceholder')}
+              placeholderTextColor={theme.outline}
+              style={[
+                styles.profileInput,
+                {
+                  backgroundColor: theme.background,
+                  borderColor: profileError ? theme.error : theme.outlineVariant,
+                  color: theme.onSurface,
+                },
+              ]}
+              accessibilityLabel={t('profile.nameLabel')}
+              returnKeyType="next"
+            />
+            <TextInput
+              value={profileAge}
+              onChangeText={(text) => setProfileAge(text.replace(/[^0-9]/g, '').slice(0, 3))}
+              placeholder={t('profile.ageLabel')}
+              placeholderTextColor={theme.outline}
+              keyboardType="number-pad"
+              style={[
+                styles.ageInput,
+                {
+                  backgroundColor: theme.background,
+                  borderColor: theme.outlineVariant,
+                  color: theme.onSurface,
+                },
+              ]}
+              returnKeyType="done"
+              onSubmitEditing={handleAddProfile}
+            />
+          </View>
+          <AppButton
+            variant="primary"
+            small
+            icon="account-plus-outline"
+            label={t('profile.add')}
+            onPress={handleAddProfile}
+            style={styles.importToneButton}
+          />
+          {profileError ? (
+            <Text style={[styles.emptyNote, { color: theme.error }]}>{t('profile.nameRequired')}</Text>
+          ) : null}
+          {profileNotice ? (
+            <Text style={[styles.emptyNote, { color: theme.onSurfaceVariant }]}>{profileNotice}</Text>
+          ) : null}
+        </SettingsSection>
+
+        {/* ── 2. Appearance & Language ────────────────── */}
+        <SettingsSection
+          icon="palette-outline"
+          title={t('settings.groupAppearance')}
+          subtitle={`${t('settings.themeSection')} • ${t('settings.languageSection')}`}
+          expanded={openSection === 'appearance'}
+          onToggle={() => setOpenSection((cur) => (cur === 'appearance' ? null : 'appearance'))}
+          theme={theme}
+        >
         <Text style={[styles.sectionTitle, { color: theme.onSurface }]}>{t('settings.themeSection')}</Text>
         <Text style={[styles.sectionSub, { color: theme.onSurfaceVariant }]}>{t('settings.themeSectionSub')}</Text>
 
@@ -525,7 +766,7 @@ export default function SettingsScreen() {
               style={[
                 styles.themeCard,
                 {
-                  backgroundColor: themeKey === key ? theme.primaryContainer : theme.surface,
+                  backgroundColor: themeKey === key ? theme.primaryContainer : theme.background,
                   borderColor: themeKey === key ? theme.primary : theme.outlineVariant,
                 },
               ]}
@@ -544,13 +785,21 @@ export default function SettingsScreen() {
           ))}
         </View>
 
-        {/* ── Language ────────────────────────────────── */}
-        <Text style={[styles.sectionTitle, { color: theme.onSurface, marginTop: 28 }]}>{t('settings.languageSection')}</Text>
+        <Text style={[styles.sectionTitle, { color: theme.onSurface, marginTop: 20 }]}>{t('settings.languageSection')}</Text>
         <Text style={[styles.sectionSub, { color: theme.onSurfaceVariant }]}>{t('settings.languageSectionSub')}</Text>
         <LanguageDropdown lang={lang} languages={languages} onSelect={setLang} />
+        </SettingsSection>
 
-        {/* ── Audio ───────────────────────────────────── */}
-        <Text style={[styles.sectionTitle, { color: theme.onSurface, marginTop: 28 }]}>{t('settings.audioSection')}</Text>
+        {/* ── 3. Audio, Alarm Tone & Permissions ──────── */}
+        <SettingsSection
+          icon="bell-ring-outline"
+          title={t('settings.groupAudio')}
+          subtitle={t('settings.audioSectionSub')}
+          expanded={openSection === 'audio'}
+          onToggle={() => setOpenSection((cur) => (cur === 'audio' ? null : 'audio'))}
+          theme={theme}
+        >
+        <Text style={[styles.sectionTitle, { color: theme.onSurface }]}>{t('settings.audioSection')}</Text>
         <Text style={[styles.sectionSub, { color: theme.onSurfaceVariant }]}>{t('settings.audioSectionSub')}</Text>
 
         <ToggleRow
@@ -723,9 +972,56 @@ export default function SettingsScreen() {
           </Text>
         ) : null}
 
-        {/* ── Default timing ──────────────────────────── */}
-        <Text style={[styles.sectionTitle, { color: theme.onSurface, marginTop: 28 }]}>{t('settings.timingSection')}</Text>
-        <Text style={[styles.sectionSub, { color: theme.onSurfaceVariant }]}>{t('settings.timingSectionSub')}</Text>
+        {Platform.OS === 'android' ? (
+          <View style={styles.alarmPermBox}>
+            <Text style={[styles.sectionTitle, { color: theme.onSurface, marginTop: 20 }]}>
+              {t('settings.fullScreenSection')}
+            </Text>
+            <Text style={[styles.sectionSub, { color: theme.onSurfaceVariant }]}>
+              {t('settings.fullScreenSectionSub')}
+            </Text>
+            <AppButton
+              variant="secondary"
+              icon="layers-outline"
+              label={t('settings.allowOverlay')}
+              onPress={handleOpenOverlayPermission}
+              style={styles.importToneButton}
+            />
+            <AppButton
+              variant="secondary"
+              icon="fullscreen"
+              label={t('settings.allowFullScreen')}
+              onPress={handleOpenFullScreenPermission}
+              style={styles.importToneButton}
+            />
+            <AppButton
+              variant="secondary"
+              icon="alarm-check"
+              label={t('settings.allowExactAlarm')}
+              onPress={openExactAlarmSettings}
+              style={styles.importToneButton}
+            />
+            <AppButton
+              variant="secondary"
+              icon="battery-heart-outline"
+              label={t('settings.disableBatteryOpt')}
+              onPress={openBatteryOptimizationSettings}
+              style={styles.importToneButton}
+            />
+          </View>
+        ) : null}
+
+        </SettingsSection>
+
+        {/* ── 4. Default timing ───────────────────────── */}
+        <SettingsSection
+          icon="silverware-fork-knife"
+          title={t('settings.groupTiming')}
+          subtitle={t('settings.timingSectionSub')}
+          expanded={openSection === 'timing'}
+          onToggle={() => setOpenSection((cur) => (cur === 'timing' ? null : 'timing'))}
+          theme={theme}
+        >
 
         <MinuteStepper
           label={t('settings.defaultMealDuration')}
@@ -754,123 +1050,17 @@ export default function SettingsScreen() {
           unit={minutesUnit}
           onChange={setDefaultWaitAfterMeal}
         />
+        </SettingsSection>
 
-        {/* ── Profiles ─────────────────────────────────── */}
-        <Text style={[styles.sectionTitle, { color: theme.onSurface, marginTop: 28 }]}>
-          {t('profile.sectionTitle')}
-        </Text>
-        <Text style={[styles.sectionSub, { color: theme.onSurfaceVariant }]}>
-          {t('profile.sectionSub')}
-        </Text>
-
-        {profiles.length === 0 ? (
-          <Text style={[styles.emptyNote, { color: theme.onSurfaceVariant }]}>
-            {t('profile.empty')}
-          </Text>
-        ) : (
-          profiles.map((profile) => (
-            <View key={profile.id} style={styles.profileRow}>
-              <View
-                style={[
-                  styles.profileDot,
-                  { backgroundColor: Colors.medAccents[profile.color] || theme.primary },
-                ]}
-              />
-              <View style={styles.profileText}>
-                <Text style={[styles.toggleLabel, { color: theme.onSurface }]} numberOfLines={1}>
-                  {profile.name}
-                </Text>
-                {profile.isDefault ? (
-                  <Text style={[styles.toggleDesc, { color: theme.onSurfaceVariant }]}>
-                    {t('profile.default')}
-                  </Text>
-                ) : null}
-              </View>
-              <Pressable
-                style={({ pressed }) => [
-                  styles.previewBtn,
-                  {
-                    backgroundColor: theme.surfaceVariant,
-                    borderColor: theme.outlineVariant,
-                    opacity: pressed ? 0.8 : 1,
-                  },
-                ]}
-                onPress={() => {
-                  setProfileError(false);
-                  setRenaming({ id: profile.id, name: profile.name });
-                }}
-                accessibilityRole="button"
-                accessibilityLabel={t('profile.rename')}
-                hitSlop={6}
-              >
-                <MaterialCommunityIcons name="pencil-outline" size={Layout.iconSm} color={theme.primary} />
-              </Pressable>
-              <Pressable
-                style={({ pressed }) => [
-                  styles.previewBtn,
-                  {
-                    backgroundColor: theme.surfaceVariant,
-                    borderColor: theme.outlineVariant,
-                    opacity: pressed ? 0.8 : profile.isDefault ? 0.4 : 1,
-                  },
-                ]}
-                onPress={() => handleDeleteProfile(profile)}
-                disabled={profile.isDefault}
-                accessibilityRole="button"
-                accessibilityLabel={t('profile.delete')}
-                hitSlop={6}
-              >
-                <MaterialCommunityIcons
-                  name="trash-can-outline"
-                  size={Layout.iconSm}
-                  color={profile.isDefault ? theme.onSurfaceVariant : theme.error}
-                />
-              </Pressable>
-            </View>
-          ))
-        )}
-
-        <View style={styles.addProfileRow}>
-          <TextInput
-            value={profileName}
-            onChangeText={(text) => {
-              setProfileName(text);
-              if (profileError) setProfileError(false);
-            }}
-            placeholder={t('profile.addPlaceholder')}
-            placeholderTextColor={theme.outline}
-            style={[
-              styles.profileInput,
-              {
-                backgroundColor: theme.surface,
-                borderColor: profileError ? theme.error : theme.outlineVariant,
-                color: theme.onSurface,
-              },
-            ]}
-            accessibilityLabel={t('profile.nameLabel')}
-            returnKeyType="done"
-            onSubmitEditing={handleAddProfile}
-          />
-          <AppButton
-            variant="primary"
-            small
-            icon="account-plus-outline"
-            label={t('profile.add')}
-            onPress={handleAddProfile}
-            style={styles.addProfileButton}
-          />
-        </View>
-
-        {profileError ? (
-          <Text style={[styles.emptyNote, { color: theme.error }]}>{t('profile.nameRequired')}</Text>
-        ) : null}
-        {profileNotice ? (
-          <Text style={[styles.emptyNote, { color: theme.onSurfaceVariant }]}>{profileNotice}</Text>
-        ) : null}
-
-        {/* ── About & Legal ──────────────────────────── */}
-        <Text style={[styles.sectionTitle, { color: theme.onSurface, marginTop: 28 }]}>{t('about.sectionTitle')}</Text>
-        <Text style={[styles.sectionSub, { color: theme.onSurfaceVariant }]}>{t('about.sectionSub')}</Text>
+        {/* ── 5. About & Legal ───────────────────────── */}
+        <SettingsSection
+          icon="information-outline"
+          title={t('settings.groupAbout')}
+          subtitle={t('about.sectionSub')}
+          expanded={openSection === 'about'}
+          onToggle={() => setOpenSection((cur) => (cur === 'about' ? null : 'about'))}
+          theme={theme}
+        >
 
         <View style={[styles.aboutCard, { backgroundColor: theme.surface, borderColor: theme.outlineVariant }]}>
           <View style={styles.aboutRow}>
@@ -891,6 +1081,34 @@ export default function SettingsScreen() {
               <Text style={[styles.toggleLabel, { color: theme.onSurface }]}>{t('about.developer')}</Text>
             </View>
           </View>
+
+          <Pressable
+            style={({ pressed }) => [
+              styles.legalButton,
+              { backgroundColor: theme.surfaceVariant, opacity: pressed ? 0.85 : 1 },
+            ]}
+            onPress={() => setGuideOpen(true)}
+            accessibilityRole="button"
+          >
+            <MaterialCommunityIcons name="help-circle-outline" size={Layout.iconMd} color={theme.primary} />
+            <Text style={[styles.legalButtonText, { color: theme.onSurface }]}>{t('guide.openButton')}</Text>
+            <MaterialCommunityIcons name="chevron-right" size={Layout.iconMd} color={theme.onSurfaceVariant} />
+          </Pressable>
+
+          <Pressable
+            style={({ pressed }) => [
+              styles.legalButton,
+              { backgroundColor: theme.surfaceVariant, opacity: pressed ? 0.85 : 1 },
+            ]}
+            onPress={handleCheckUpdates}
+            accessibilityRole="button"
+          >
+            <MaterialCommunityIcons name="cloud-download-outline" size={Layout.iconMd} color={theme.primary} />
+            <Text style={[styles.legalButtonText, { color: theme.onSurface }]}>
+              {checkingUpdate ? t('update.checking') : t('update.checkButton')}
+            </Text>
+            <MaterialCommunityIcons name="chevron-right" size={Layout.iconMd} color={theme.onSurfaceVariant} />
+          </Pressable>
 
           <Pressable
             style={({ pressed }) => [
@@ -918,8 +1136,10 @@ export default function SettingsScreen() {
             <MaterialCommunityIcons name="chevron-right" size={Layout.iconMd} color={theme.onSurfaceVariant} />
           </Pressable>
         </View>
+        </SettingsSection>
       </ScrollView>
 
+      <AppGuideModal visible={guideOpen} onClose={() => setGuideOpen(false)} />
       <LegalModal
         visible={privacyOpen}
         title={t('about.privacyTitle')}
@@ -961,6 +1181,27 @@ export default function SettingsScreen() {
               ]}
               accessibilityLabel={t('profile.nameLabel')}
               autoFocus
+              returnKeyType="next"
+            />
+            <TextInput
+              value={renaming ? renaming.age || '' : ''}
+              onChangeText={(text) =>
+                setRenaming((prev) =>
+                  prev ? { ...prev, age: text.replace(/[^0-9]/g, '').slice(0, 3) } : prev
+                )
+              }
+              placeholder={t('profile.agePlaceholder')}
+              placeholderTextColor={theme.outline}
+              keyboardType="number-pad"
+              style={[
+                styles.profileInput,
+                {
+                  marginTop: Layout.sm,
+                  backgroundColor: theme.surfaceVariant,
+                  borderColor: theme.outlineVariant,
+                  color: theme.onSurface,
+                },
+              ]}
               returnKeyType="done"
               onSubmitEditing={commitRename}
             />
@@ -1210,6 +1451,41 @@ const styles = StyleSheet.create({
   profileDot: { width: 14, height: 14, borderRadius: Layout.radiusFull },
   profileText: { flex: 1 },
   addProfileRow: { flexDirection: 'row', alignItems: 'center', gap: Layout.sm, marginTop: Layout.xs },
+  ageInput: {
+    width: 84,
+    height: 44,
+    borderRadius: Layout.radiusMd,
+    borderWidth: 1,
+    paddingHorizontal: Layout.sm,
+    fontSize: Layout.fontSm,
+    textAlign: 'center',
+  },
+  sectionCard: {
+    borderRadius: 16,
+    borderWidth: 1,
+    marginBottom: Layout.sm,
+    overflow: 'hidden',
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Layout.sm,
+    padding: Layout.md,
+  },
+  sectionIconWrap: {
+    width: 40,
+    height: 40,
+    borderRadius: Layout.radiusFull,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  sectionHeaderText: { flex: 1 },
+  sectionCardTitle: { fontSize: Layout.fontMd, fontWeight: '700' },
+  sectionCardSub: { fontSize: Layout.fontXs, marginTop: 2 },
+  sectionBody: {
+    padding: Layout.md,
+    borderTopWidth: 1,
+  },
   profileInput: {
     flex: 1,
     height: 46,

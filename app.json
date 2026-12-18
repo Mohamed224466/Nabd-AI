@@ -1,8 +1,8 @@
 {
   "expo": {
-    "name": "MedReminder",
+    "name": "نبض AI",
     "slug": "MedReminder",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -35,17 +35,17 @@
         }
       ],
       "expo-audio",
-      "@react-native-community/datetimepicker"
+      "@react-native-community/datetimepicker",
+      "./plugins/withAlarmActivity"
     ],
     "ios": {
       "supportsTablet": true
     },
     "android": {
+      "softwareKeyboardLayoutMode": "resize",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
+        "backgroundColor": "#FFFFFF",
+        "foregroundImage": "./assets/android-icon-foreground.png"
       },
       "permissions": [
         "android.permission.RECORD_AUDIO",
@@ -56,7 +56,10 @@
         "android.permission.USE_EXACT_ALARM",
         "android.permission.RECEIVE_BOOT_COMPLETED",
         "android.permission.VIBRATE",
-        "android.permission.WAKE_LOCK"
+        "android.permission.WAKE_LOCK",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.USE_FULL_SCREEN_INTENT",
+        "android.permission.SYSTEM_ALERT_WINDOW"
       ],
       "package": "com.mohamedibrahim224466.MedReminder"
     },
@@ -64,6 +67,8 @@
       "favicon": "./assets/favicon.png"
     },
     "extra": {
+      "updateManifestUrl": "",
+      "expoBuildsUrl": "https://expo.dev/accounts/mohamedibrahim224466/projects/MedReminder/builds",
       "eas": {
         "projectId": "48899d4b-762c-45d4-a008-da58352d4b13"
       }

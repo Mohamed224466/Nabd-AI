@@ -48,10 +48,14 @@ const expoGoFallback = {
   },
   cancelScheduledNotificationAsync: async () => {},
   cancelAllScheduledNotificationsAsync: async () => {},
+  dismissNotificationAsync: async () => {},
+  dismissAllNotificationsAsync: async () => {},
   getAllScheduledNotificationsAsync: async () => [],
   requestPermissionsAsync: async () => ({ granted: true }),
   getPermissionsAsync: async () => ({ granted: true }),
+  addNotificationReceivedListener: () => ({ remove: () => {} }),
   addNotificationResponseReceivedListener: () => ({ remove: () => {} }),
+  getLastNotificationResponseAsync: async () => null,
   SchedulableTriggerInputTypes: { TIME_INTERVAL: 'timeInterval', DAILY: 'daily' },
 };
 

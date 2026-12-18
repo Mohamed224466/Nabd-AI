@@ -1,16 +1,24 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { Image, Pressable, RefreshControl, SafeAreaView, ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useCallback, useState } from 'react';
+import { Alert, Image, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import Notifications from '../services/SafeNotifications';
 import { useTheme } from '../context/ThemeContext';
 import { useI18n, formatTimeLabel } from '../i18n';
 import { Colors } from '../constants/Colors';
 import { Layout } from '../constants/Layout';
 import Panel from '../components/Panel';
-import AppButton from '../components/AppButton';
-import { getMedicationById, getProfiles, getTodayMeds } from '../services/StorageService';
-import { FOOD_RELATIONS, parseTimeParts } from '../types';
+import AppGuideModal from '../components/AppGuideModal';
+import { deleteMedication, getProfiles, getTodayMeds } from '../services/StorageService';
+import { cancelReminders } from '../services/NotificationService';
+import { deleteMediaFile } from '../services/MediaService';
+import {
+  FOOD_RELATIONS,
+  getDoseStatus,
+  getMedicationDoseTimes,
+  parseTimeParts,
+  parseTimeToMinutes,
+} from '../types';
 import { DEFAULT_PROFILE_ID } from '../types/Profile';
 
 /** lang code → BCP47 locale for localized date labels. */
@@ -52,14 +60,14 @@ function Pill({ bg, color, icon, label }) {
   );
 }
 
-function MedCard({ med, profile, onTest }) {
+function MedCard({ med, doseTime, doseStatus, doseCount, profile, onEdit, onDelete }) {
   const { theme } = useTheme();
   const { t } = useI18n();
-  const { hour, minute } = parseTimeParts(med.doseTime);
+  const { hour, minute } = parseTimeParts(doseTime);
   const accent = Colors.medAccents[med.color] || theme.primary;
-  const statusLabel = t(`status.${med.status}`) || t('status.active');
-  const isTaken = med.status === 'taken';
-  const isSnoozed = med.status === 'snoozed';
+  const statusLabel = t(`status.${doseStatus}`) || t('status.active');
+  const isTaken = doseStatus === 'taken';
+  const isSnoozed = doseStatus === 'snoozed';
   const relation = FOOD_RELATIONS.find((rel) => rel.key === med.foodRelation);
   const lowStock = typeof med.stockCount === 'number' && med.stockCount <= 3 && med.stockCount >= 0;
 
@@ -102,6 +110,14 @@ function MedCard({ med, profile, onTest }) {
 
       <View style={styles.chipRow}>
         <Pill bg={statusCfg.bg} color={statusCfg.color} icon={statusCfg.icon} label={statusLabel} />
+        {doseCount > 1 ? (
+          <Pill
+            bg={theme.surfaceVariant}
+            color={theme.onSurfaceVariant}
+            icon="repeat"
+            label={`${doseCount}×`}
+          />
+        ) : null}
         {relation && relation.key !== 'none' ? (
           <Pill bg={theme.surfaceVariant} color={theme.onSurfaceVariant} icon="food" label={t(`relation.${relation.key}`)} />
         ) : null}
@@ -123,15 +139,35 @@ function MedCard({ med, profile, onTest }) {
         </View>
       ) : null}
 
-      <AppButton
-        variant="secondary"
-        small
-        icon="alarm"
-        label={t('home.testAlarm')}
-        onPress={onTest}
-        style={styles.testButton}
-        accessibilityLabel={`${t('home.testAlarm')} ${med.name}`}
-      />
+      <View style={[styles.cardActions, { borderTopColor: theme.border }]}>
+        <Pressable
+          onPress={onEdit}
+          style={({ pressed }) => [
+            styles.cardActionBtn,
+            { backgroundColor: theme.surfaceVariant, opacity: pressed ? 0.78 : 1 },
+          ]}
+          accessibilityRole="button"
+          accessibilityLabel={`${t('home.editMed')} ${med.name}`}
+          hitSlop={4}
+        >
+          <MaterialCommunityIcons name="pencil-outline" size={Layout.iconXs} color={theme.primary} />
+          <Text style={[styles.cardActionText, { color: theme.primary }]}>{t('home.editMed')}</Text>
+        </Pressable>
+
+        <Pressable
+          onPress={onDelete}
+          style={({ pressed }) => [
+            styles.cardActionBtn,
+            { backgroundColor: theme.errorContainer, opacity: pressed ? 0.78 : 1 },
+          ]}
+          accessibilityRole="button"
+          accessibilityLabel={`${t('home.deleteMed')} ${med.name}`}
+          hitSlop={4}
+        >
+          <MaterialCommunityIcons name="trash-can-outline" size={Layout.iconXs} color={theme.onErrorContainer} />
+          <Text style={[styles.cardActionText, { color: theme.onErrorContainer }]}>{t('home.deleteMed')}</Text>
+        </Pressable>
+      </View>
     </Panel>
   );
 }
@@ -144,6 +180,7 @@ export default function HomeScreen() {
   const [profiles, setProfiles] = useState([]);
   const [activeProfileId, setActiveProfileId] = useState(ALL_PROFILES);
   const [refreshing, setRefreshing] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
 
   const load = useCallback(async () => {
     const [meds, list] = await Promise.all([getTodayMeds(), getProfiles()]);
@@ -157,37 +194,55 @@ export default function HomeScreen() {
     }, [load])
   );
 
-  useEffect(() => {
-    let sub = null;
-    try {
-      sub = Notifications.addNotificationResponseReceivedListener((response) => {
-        const data = response.notification.request.content.data || {};
-        if (data.type === 'medication-reminder' && data.medicationId) {
-          getMedicationById(data.medicationId).then((med) => {
-            if (med) navigation.navigate('Alarm', { medication: med });
-          });
-        }
-      });
-    } catch (error) {
-      console.warn('[HomeScreen] addNotificationResponseReceivedListener unavailable', error);
-    }
-    return () => {
-      if (sub) sub.remove();
-    };
-  }, [navigation]);
-
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
     await load();
     setRefreshing(false);
   }, [load]);
 
+  const handleDeleteMedication = useCallback(
+    (med) => {
+      Alert.alert(
+        t('home.deleteConfirmTitle', { name: med.name }),
+        t('home.deleteConfirmBody'),
+        [
+          { text: t('alarm.cancel'), style: 'cancel' },
+          {
+            text: t('home.deleteMed'),
+            style: 'destructive',
+            onPress: async () => {
+              await cancelReminders(med.notificationIds || []);
+              if (med.imageUri) deleteMediaFile(med.imageUri);
+              await deleteMedication(med.id);
+              await load();
+            },
+          },
+        ]
+      );
+    },
+    [load, t]
+  );
+
   const visibleMedications =
     activeProfileId === ALL_PROFILES
       ? medications
       : medications.filter((med) => (med.profileId || DEFAULT_PROFILE_ID) === activeProfileId);
-  const total = visibleMedications.length;
-  const takenCount = visibleMedications.filter((med) => med.status === 'taken').length;
+
+  const visibleSlots = visibleMedications
+    .flatMap((med) => {
+      const times = getMedicationDoseTimes(med);
+      return times.map((time) => ({
+        key: `${med.id}__${time}`,
+        med,
+        doseTime: time,
+        doseStatus: getDoseStatus(med, time),
+        doseCount: times.length,
+      }));
+    })
+    .sort((a, b) => parseTimeToMinutes(a.doseTime) - parseTimeToMinutes(b.doseTime));
+
+  const total = visibleSlots.length;
+  const takenCount = visibleSlots.filter((slot) => slot.doseStatus === 'taken').length;
 
   return (
     <SafeAreaView style={[styles.safeArea, { backgroundColor: theme.background }]} edges={['top']}>
@@ -197,6 +252,40 @@ export default function HomeScreen() {
             <Text style={[styles.title, { color: theme.onBackground }]}>{t('home.title')}</Text>
             <Text style={[styles.date, { color: theme.onSurfaceVariant }]}>{todayLabel(lang)}</Text>
           </View>
+          <Pressable
+            style={({ pressed }) => [
+              styles.aiPillBtn,
+              {
+                backgroundColor: theme.primary,
+                opacity: pressed ? 0.88 : 1,
+              },
+            ]}
+            onPress={() => navigation.navigate('Assistant')}
+            accessibilityRole="button"
+            accessibilityLabel={t('assistant.title')}
+            hitSlop={4}
+          >
+            <MaterialCommunityIcons name="robot-happy-outline" size={20} color={theme.onPrimary} />
+            <Text style={[styles.aiPillLabel, { color: theme.onPrimary }]} numberOfLines={1}>
+              {t('home.aiShortLabel')}
+            </Text>
+          </Pressable>
+          <Pressable
+            style={({ pressed }) => [
+              styles.gear,
+              {
+                backgroundColor: theme.surface,
+                borderColor: theme.border,
+                opacity: pressed ? 0.85 : 1,
+              },
+            ]}
+            onPress={() => setGuideOpen(true)}
+            accessibilityRole="button"
+            accessibilityLabel={t('guide.openButton')}
+            hitSlop={6}
+          >
+            <MaterialCommunityIcons name="help-circle-outline" size={22} color={theme.primary} />
+          </Pressable>
           <Pressable
             style={({ pressed }) => [
               styles.gear,
@@ -243,13 +332,13 @@ export default function HomeScreen() {
           </View>
           {total > 0 ? (
             <View style={styles.progressRow}>
-              {visibleMedications.map((med) => (
+              {visibleSlots.map((slot) => (
                 <View
-                  key={med.id}
+                  key={slot.key}
                   style={[
                     styles.progressBlock,
                     {
-                      backgroundColor: med.status === 'taken' ? theme.success : theme.surfaceVariant,
+                      backgroundColor: slot.doseStatus === 'taken' ? theme.success : theme.surfaceVariant,
                     },
                   ]}
                 />
@@ -324,12 +413,12 @@ export default function HomeScreen() {
             <Text style={[styles.emptySubtitle, { color: theme.onSurfaceVariant }]}>{t('home.emptySubtitle')}</Text>
           </Panel>
         ) : (
-          visibleMedications.map((med, index) => {
+          visibleSlots.map((slot, index) => {
             const showHeader =
-              index === 0 || visibleMedications[index - 1].doseTime !== med.doseTime;
-            const { hour, minute } = parseTimeParts(med.doseTime);
+              index === 0 || visibleSlots[index - 1].doseTime !== slot.doseTime;
+            const { hour, minute } = parseTimeParts(slot.doseTime);
             return (
-              <View key={med.id}>
+              <View key={slot.key}>
                 {showHeader ? (
                   <View style={styles.timeHeader}>
                     <MaterialCommunityIcons name="clock-outline" size={Layout.iconXs} color={theme.onSurfaceVariant} />
@@ -340,9 +429,13 @@ export default function HomeScreen() {
                   </View>
                 ) : null}
                 <MedCard
-                  med={med}
-                  profile={profiles.find((item) => item.id === (med.profileId || DEFAULT_PROFILE_ID))}
-                  onTest={() => navigation.navigate('Alarm', { medication: med })}
+                  med={slot.med}
+                  doseTime={slot.doseTime}
+                  doseStatus={slot.doseStatus}
+                  doseCount={slot.doseCount}
+                  profile={profiles.find((item) => item.id === (slot.med.profileId || DEFAULT_PROFILE_ID))}
+                  onEdit={() => navigation.navigate('AddMedication', { medication: slot.med })}
+                  onDelete={() => handleDeleteMedication(slot.med)}
                 />
               </View>
             );
@@ -363,6 +456,7 @@ export default function HomeScreen() {
       >
         <MaterialCommunityIcons name="plus" size={28} color={theme.onPrimary} />
       </Pressable>
+      <AppGuideModal visible={guideOpen} onClose={() => setGuideOpen(false)} />
     </SafeAreaView>
   );
 }
@@ -383,13 +477,26 @@ const styles = StyleSheet.create({
   title: { fontSize: Layout.fontXl, fontWeight: '700' },
   date: { fontSize: Layout.fontSm, marginTop: 2 },
   gear: {
-    width: 44,
-    height: 44,
+    width: 42,
+    height: 42,
     borderRadius: Layout.radiusFull,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
     ...Layout.elevation1,
+  },
+  aiPillBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    height: 42,
+    paddingHorizontal: 14,
+    borderRadius: Layout.radiusFull,
+    ...Layout.elevation1,
+  },
+  aiPillLabel: {
+    fontSize: Layout.fontXs,
+    fontWeight: '700',
   },
   list: { flex: 1 },
   listContent: { padding: Layout.md, paddingBottom: 120 },
@@ -495,7 +602,23 @@ const styles = StyleSheet.create({
     marginBottom: Layout.sm,
   },
   stockText: { flex: 1, fontSize: Layout.fontXs, fontWeight: '600' },
-  testButton: { marginTop: 4 },
+  cardActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Layout.sm,
+    paddingTop: Layout.sm,
+    borderTopWidth: 1,
+  },
+  cardActionBtn: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    height: 36,
+    borderRadius: 12,
+  },
+  cardActionText: { fontSize: Layout.fontXs, fontWeight: '700' },
   emptyPanel: { alignItems: 'center', paddingVertical: Layout.xl, marginTop: Layout.sm },
   emptyIconCircle: {
     width: 88,

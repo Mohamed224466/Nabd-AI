@@ -32,9 +32,12 @@ function generateId() {
 /** Coerce anything read from storage into a valid Profile. */
 export function normalizeProfile(raw, index = 0) {
   const name = typeof raw?.name === 'string' ? raw.name.trim() : '';
+  const parsedAge = raw?.age != null && raw?.age !== '' ? parseInt(String(raw.age), 10) : null;
+  const age = Number.isFinite(parsedAge) && parsedAge > 0 && parsedAge < 130 ? parsedAge : null;
   return {
     id: typeof raw?.id === 'string' && raw.id ? raw.id : generateId(),
     name: name || (raw?.isDefault ? 'Profile' : 'Profile'),
+    age,
     isDefault: raw?.isDefault === true || raw?.id === DEFAULT_PROFILE_ID,
     color: PROFILE_COLORS.includes(raw?.color) ? raw.color : PROFILE_COLORS[index % PROFILE_COLORS.length],
   };
@@ -44,11 +47,11 @@ export function normalizeProfile(raw, index = 0) {
  * The default profile. Always present, never deletable, used as the
  * fallback owner for medications that predate the profile feature.
  */
-export function createDefaultProfile(name = 'Profile') {
-  return normalizeProfile({ id: DEFAULT_PROFILE_ID, name, isDefault: true, color: PROFILE_COLORS[0] }, 0);
+export function createDefaultProfile(name = 'Profile', age = null) {
+  return normalizeProfile({ id: DEFAULT_PROFILE_ID, name, age, isDefault: true, color: PROFILE_COLORS[0] }, 0);
 }
 
 /** `colorIndex` is the caller's profile count; 1 avoids the default's index-0 color. */
-export function createProfile(name, colorIndex = 1) {
-  return normalizeProfile({ id: generateId(), name, isDefault: false }, colorIndex);
+export function createProfile(name, colorIndex = 1, age = null) {
+  return normalizeProfile({ id: generateId(), name, age, isDefault: false }, colorIndex);
 }

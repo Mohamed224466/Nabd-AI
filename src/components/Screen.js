@@ -14,10 +14,10 @@ import { Layout } from '../constants/Layout';
  * @param {boolean} [props.scroll]      - wrap children in ScrollView (default true)
  * @param {import('react-native').ViewStyle} [props.style] - body style override
  */
-export default function Screen({ title, children, scroll = true, style }) {
+export default function Screen({ title, children, scroll = true, style, edges = ['top'] }) {
   const { theme } = useTheme();
   return (
-    <SafeAreaView style={[styles.safeArea, { backgroundColor: theme.background }]} edges={['top']}>
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: theme.background }]} edges={edges}>
       <View style={[styles.container, { backgroundColor: theme.background }]}>
         {title ? <Text style={[styles.title, { color: theme.onBackground }]}>{title}</Text> : null}
         {scroll ? (

@@ -95,7 +95,7 @@ export function getFoodRelationLabel(key) {
   return found ? found.label : '';
 }
 
-function deriveMealTime({ foodRelation, doseTime, waitAfterMins, mealDurationMins, postMealWaitMins }) {
+export function deriveMealTime({ foodRelation, doseTime, waitAfterMins, mealDurationMins, postMealWaitMins }) {
   switch (foodRelation) {
     case 'before_meal':
       return addMinutesToTime(doseTime, waitAfterMins);
@@ -108,14 +108,49 @@ function deriveMealTime({ foodRelation, doseTime, waitAfterMins, mealDurationMin
   }
 }
 
+/** Normalize an array of "HH:mm" times: deduplicate and sort ascending. */
+export function normalizeDoseTimes(times, fallbackTime = '08:00') {
+  const raw = Array.isArray(times) && times.length > 0 ? times : [fallbackTime || '08:00'];
+  const unique = Array.from(
+    new Set(
+      raw
+        .filter((t) => typeof t === 'string' && /^\d{1,2}:\d{2}$/.test(t.trim()))
+        .map((t) => minutesToHHMM(parseTimeToMinutes(t.trim())))
+    )
+  );
+  if (unique.length === 0) return [minutesToHHMM(parseTimeToMinutes(fallbackTime || '08:00'))];
+  return unique.sort((a, b) => parseTimeToMinutes(a) - parseTimeToMinutes(b));
+}
+
+/** Always returns a non-empty sorted array of "HH:mm" dose times for a medication. */
+export function getMedicationDoseTimes(med) {
+  if (!med) return ['08:00'];
+  return normalizeDoseTimes(med.doseTimes, med.doseTime || '08:00');
+}
+
+/** Get the status of a specific dose slot ("HH:mm") on a medication. */
+export function getDoseStatus(med, time) {
+  if (!med) return MEDICATION_STATUSES.ACTIVE;
+  if (med.doseStatuses && typeof med.doseStatuses === 'object' && time && med.doseStatuses[time]) {
+    return med.doseStatuses[time];
+  }
+  const times = getMedicationDoseTimes(med);
+  if (times.length <= 1) return med.status || MEDICATION_STATUSES.ACTIVE;
+  return med.status === MEDICATION_STATUSES.TAKEN ? MEDICATION_STATUSES.TAKEN : MEDICATION_STATUSES.ACTIVE;
+}
+
 /** Create a full Medication object with sane defaults (derives mealTime automatically). */
 export function createMedication(partial = {}) {
+  const doseTimes = normalizeDoseTimes(partial.doseTimes, partial.doseTime || '08:00');
+  const primaryTime = doseTimes[0];
   const base = {
     id: partial.id || `med_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
     name: partial.name || '',
     dosage: partial.dosage || '',
     form: partial.form || MEDICATION_FORMS[0],
-    doseTime: partial.doseTime || '08:00',
+    doseTime: primaryTime,
+    doseTimes,
+    doseStatuses: partial.doseStatuses && typeof partial.doseStatuses === 'object' ? { ...partial.doseStatuses } : {},
     foodRelation: partial.foodRelation || 'none',
     waitAfterMins: partial.waitAfterMins ?? 30,
     mealDurationMins: partial.mealDurationMins ?? 25,

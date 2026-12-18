@@ -1,6 +1,11 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createDoseLog, DOSE_STATUSES } from '../types/DoseLog';
-import { MEDICATION_STATUSES, parseTimeToMinutes, todayDateString } from '../types/Medication';
+import {
+  MEDICATION_STATUSES,
+  getMedicationDoseTimes,
+  parseTimeToMinutes,
+  todayDateString,
+} from '../types/Medication';
 import {
   DEFAULT_PROFILE_ID,
   createDefaultProfile,
@@ -31,6 +36,13 @@ export const StorageKeys = {
   customSounds: '@medreminder_custom_sounds',
   profiles: '@medreminder_profiles',
   hasCompletedOnboarding: '@has_completed_onboarding',
+  alarmPermissionsPrompted: '@medreminder_alarm_perms_prompted',
+  lastTimezone: '@medreminder_last_timezone',
+  geminiApiKey: '@medreminder_gemini_api_key',
+  chatHistory: '@medreminder_chat_history',
+  aiMemory: '@medreminder_ai_memory',
+  aiDialect: '@medreminder_ai_dialect',
+  doctorNotes: '@medreminder_doctor_notes',
 };
 
 const NAMESPACE = 'medreminder';
@@ -149,9 +161,19 @@ export async function getTodayMeds() {
   const today = todayDateString();
   let changed = false;
   const refreshed = list.map((med) => {
-    if (med.archived || med.statusDate === today) return med;
+    const doseTimes = getMedicationDoseTimes(med);
+    const needsTimes = !Array.isArray(med.doseTimes) || med.doseTimes.length === 0;
+    const needsReset = !med.archived && med.statusDate !== today;
+    if (!needsTimes && !needsReset) return med;
     changed = true;
-    return { ...med, status: MEDICATION_STATUSES.ACTIVE, statusDate: today };
+    return {
+      ...med,
+      doseTime: doseTimes[0],
+      doseTimes,
+      ...(needsReset
+        ? { status: MEDICATION_STATUSES.ACTIVE, doseStatuses: {}, statusDate: today }
+        : {}),
+    };
   });
   if (changed) await writeJSON(StorageKeys.medications, refreshed);
   return refreshed
@@ -180,12 +202,24 @@ export async function getDoseLogsForMedication(medicationId) {
   return list.filter((l) => l.medicationId === medicationId);
 }
 
-/** Mark today's dose as taken, persist status and append a DoseLog entry. */
-export async function markDoseTaken(medicationId) {
+/** Mark today's dose (optionally a specific "HH:mm" slot) as taken and append a DoseLog. */
+export async function markDoseTaken(medicationId, doseTime = null) {
   try {
     const med = await getMedicationById(medicationId);
     if (!med) return null;
-    const updated = { ...med, status: MEDICATION_STATUSES.TAKEN, statusDate: todayDateString() };
+    const today = todayDateString();
+    const times = getMedicationDoseTimes(med);
+    const prevStatuses = med.statusDate === today && med.doseStatuses ? { ...med.doseStatuses } : {};
+    const targetTime = doseTime && times.includes(doseTime) ? doseTime : times[0];
+    prevStatuses[targetTime] = MEDICATION_STATUSES.TAKEN;
+    const allTaken = times.every((t) => prevStatuses[t] === MEDICATION_STATUSES.TAKEN);
+    const updated = {
+      ...med,
+      doseTimes: times,
+      doseStatuses: prevStatuses,
+      status: allTaken ? MEDICATION_STATUSES.TAKEN : MEDICATION_STATUSES.ACTIVE,
+      statusDate: today,
+    };
     await saveMedication(updated);
     await saveDoseLog(
       createDoseLog({
@@ -201,12 +235,23 @@ export async function markDoseTaken(medicationId) {
   }
 }
 
-/** Mark today's dose as snoozed (informational minutes param for the caller). */
-export async function snoozeDose(medicationId, minutes) {
+/** Mark today's dose (optionally a specific "HH:mm" slot) as snoozed. */
+export async function snoozeDose(medicationId, minutes, doseTime = null) {
   try {
     const med = await getMedicationById(medicationId);
     if (!med) return null;
-    const updated = { ...med, status: MEDICATION_STATUSES.SNOOZED, statusDate: todayDateString() };
+    const today = todayDateString();
+    const times = getMedicationDoseTimes(med);
+    const prevStatuses = med.statusDate === today && med.doseStatuses ? { ...med.doseStatuses } : {};
+    const targetTime = doseTime && times.includes(doseTime) ? doseTime : times[0];
+    prevStatuses[targetTime] = MEDICATION_STATUSES.SNOOZED;
+    const updated = {
+      ...med,
+      doseTimes: times,
+      doseStatuses: prevStatuses,
+      status: times.length <= 1 ? MEDICATION_STATUSES.SNOOZED : med.status,
+      statusDate: today,
+    };
     await saveMedication(updated);
     return updated;
   } catch (error) {
@@ -341,24 +386,32 @@ export async function getDefaultProfile() {
   return profiles.find((p) => p.isDefault) || profiles[0];
 }
 
-/** Create a profile. Blank names are rejected. */
-export async function saveProfile(name) {
-  const trimmed = String(name || '').trim();
+/** Create a profile from a name string or Profile object. Blank names are rejected. */
+export async function saveProfile(nameOrProfile) {
+  const isObj = nameOrProfile && typeof nameOrProfile === 'object';
+  const rawName = isObj ? nameOrProfile.name : nameOrProfile;
+  const trimmed = String(rawName || '').trim();
   if (!trimmed) return null;
   const profiles = await getProfiles();
-  const profile = createProfile(trimmed);
+  const profile = isObj
+    ? normalizeProfile({ ...nameOrProfile, name: trimmed, isDefault: false }, profiles.length)
+    : createProfile(trimmed, profiles.length);
   profiles.push(profile);
   await writeJSON(StorageKeys.profiles, profiles);
   return profile;
 }
 
-export async function renameProfile(id, name) {
+export async function renameProfile(id, name, age = undefined) {
   const trimmed = String(name || '').trim();
   if (!id || !trimmed) return null;
   const profiles = await getProfiles();
   const target = profiles.find((p) => p.id === id);
   if (!target) return null;
   target.name = trimmed;
+  if (age !== undefined) {
+    const parsed = age != null && age !== '' ? parseInt(String(age), 10) : null;
+    target.age = Number.isFinite(parsed) && parsed > 0 && parsed < 130 ? parsed : null;
+  }
   await writeJSON(StorageKeys.profiles, profiles);
   return target;
 }
@@ -390,17 +443,123 @@ export async function hasCompletedOnboarding() {
   return (await getItem(StorageKeys.hasCompletedOnboarding)) === 'true';
 }
 
-/** Persist the first profile name, then never show onboarding again. */
-export async function completeOnboarding(profileName) {
+/** Persist the first profile name & optional age, then never show onboarding again. */
+export async function completeOnboarding(profileName, age = null) {
   const trimmed = String(profileName || '').trim();
   if (trimmed) {
     const profiles = await getProfiles();
     const target = profiles.find((p) => p.isDefault);
-    if (target) target.name = trimmed;
+    if (target) {
+      target.name = trimmed;
+      const parsed = age != null && age !== '' ? parseInt(String(age), 10) : null;
+      if (Number.isFinite(parsed) && parsed > 0 && parsed < 130) {
+        target.age = parsed;
+      }
+    }
     await writeJSON(StorageKeys.profiles, profiles);
   }
   await setItem(StorageKeys.hasCompletedOnboarding, 'true');
   return true;
+}
+
+export async function hasPromptedAlarmPermissions() {
+  return (await getItem(StorageKeys.alarmPermissionsPrompted)) === 'true';
+}
+
+export async function markAlarmPermissionsPrompted() {
+  await setItem(StorageKeys.alarmPermissionsPrompted, 'true');
+  return true;
+}
+
+export async function getGeminiApiKey() {
+  return (await getItem(StorageKeys.geminiApiKey)) || '';
+}
+
+export async function setGeminiApiKey(key) {
+  const cleaned = String(key || '').trim();
+  if (!cleaned) {
+    await removeItem(StorageKeys.geminiApiKey);
+    return '';
+  }
+  await setItem(StorageKeys.geminiApiKey, cleaned);
+  return cleaned;
+}
+
+export async function getChatHistory() {
+  const list = await readJSON(StorageKeys.chatHistory, []);
+  return Array.isArray(list) ? list : [];
+}
+
+export async function saveChatHistory(messages = []) {
+  const trimmed = Array.isArray(messages) ? messages.slice(-80) : [];
+  await writeJSON(StorageKeys.chatHistory, trimmed);
+  return trimmed;
+}
+
+export async function clearChatHistory() {
+  await removeItem(StorageKeys.chatHistory);
+}
+
+export async function getAiMemory() {
+  const list = await readJSON(StorageKeys.aiMemory, []);
+  return Array.isArray(list) ? list : [];
+}
+
+export async function addAiMemoryFact(fact) {
+  const cleaned = String(fact || '').trim();
+  if (!cleaned) return null;
+  const list = await getAiMemory();
+  if (list.some((item) => item.toLowerCase() === cleaned.toLowerCase())) return cleaned;
+  const updated = [...list, cleaned].slice(-50);
+  await writeJSON(StorageKeys.aiMemory, updated);
+  return cleaned;
+}
+
+export async function clearAiMemory() {
+  await removeItem(StorageKeys.aiMemory);
+}
+
+export async function getAiDialect() {
+  return (await getItem(StorageKeys.aiDialect)) || 'egyptian';
+}
+
+export async function setAiDialect(dialect) {
+  const valid = ['egyptian', 'gulf', 'levantine', 'msa'];
+  const next = valid.includes(dialect) ? dialect : 'egyptian';
+  await setItem(StorageKeys.aiDialect, next);
+  return next;
+}
+
+/* ------------------------------ Doctor Notes ----------------------------- */
+
+export async function getDoctorNotes() {
+  const list = await readJSON(StorageKeys.doctorNotes, []);
+  return Array.isArray(list) ? list : [];
+}
+
+export async function saveDoctorNote(note) {
+  const list = await getDoctorNotes();
+  const entry = {
+    id: note.id || `note_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+    doctorName: String(note.doctorName || '').trim(),
+    visitDate: note.visitDate || new Date().toISOString().slice(0, 10),
+    content: String(note.content || '').trim(),
+    profileId: note.profileId || DEFAULT_PROFILE_ID,
+    createdAt: note.createdAt || new Date().toISOString(),
+  };
+  const idx = list.findIndex((item) => item.id === entry.id);
+  if (idx >= 0) list[idx] = entry;
+  else list.unshift(entry);
+  await writeJSON(StorageKeys.doctorNotes, list);
+  return entry;
+}
+
+export async function deleteDoctorNote(id) {
+  const list = await getDoctorNotes();
+  await writeJSON(
+    StorageKeys.doctorNotes,
+    list.filter((item) => item.id !== id)
+  );
 }
 
 /* --------------------------------- Debug --------------------------------- */
@@ -451,6 +610,21 @@ const StorageService = {
   deleteProfile,
   hasCompletedOnboarding,
   completeOnboarding,
+  hasPromptedAlarmPermissions,
+  markAlarmPermissionsPrompted,
+  getGeminiApiKey,
+  setGeminiApiKey,
+  getChatHistory,
+  saveChatHistory,
+  clearChatHistory,
+  getAiMemory,
+  addAiMemoryFact,
+  clearAiMemory,
+  getAiDialect,
+  setAiDialect,
+  getDoctorNotes,
+  saveDoctorNote,
+  deleteDoctorNote,
   clearAll,
 };
 
