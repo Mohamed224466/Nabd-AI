@@ -7,10 +7,16 @@ I18nManager.allowRTL(true);
 I18nManager.forceRTL(true);
 
 // Notifee requires a top-level background event handler on Android so
-// lock-screen / full-screen alarm events resolve cleanly without headless warnings.
+// lock-screen / full-screen alarm events and quick actions resolve cleanly.
 if (isNotifeeAvailable()) {
   try {
-    Notifee.onBackgroundEvent(async () => {});
+    Notifee.onBackgroundEvent(async ({ detail }) => {
+      const actionId = detail?.pressAction?.id;
+      const notifId = detail?.notification?.id;
+      if (actionId === 'stop_alarm' && notifId) {
+        await Notifee.cancelNotification(notifId).catch(() => {});
+      }
+    });
   } catch (error) {
     console.warn('[index] Notifee.onBackgroundEvent registration failed', error);
   }

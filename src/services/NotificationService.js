@@ -109,6 +109,16 @@ function buildNotifeeAndroidConfig({ channelId, isAlarm }) {
         id: 'default',
         launchActivity: 'default',
       },
+      actions: [
+        {
+          title: 'فتح المنبه',
+          pressAction: { id: 'open_alarm', launchActivity: 'default' },
+        },
+        {
+          title: 'إيقاف الصوت',
+          pressAction: { id: 'stop_alarm' },
+        },
+      ],
     };
   }
   return {
