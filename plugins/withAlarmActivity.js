@@ -122,6 +122,7 @@ module.exports = function withAlarmActivity(config) {
         '        WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON',
         '      )',
         '    }',
+        '    window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)',
       ].join('\n');
 
       contents = contents.replace(
