@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Alert, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useNavigation } from '@react-navigation/native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import * as DocumentPicker from 'expo-document-picker';
@@ -306,6 +307,7 @@ function LegalModal({ visible, title, body, onClose }) {
 }
 
 export default function SettingsScreen() {
+  const navigation = useNavigation();
   const {
     theme,
     themeKey,
@@ -608,7 +610,27 @@ export default function SettingsScreen() {
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: theme.background }]} edges={['top', 'bottom']}>
-      <View style={styles.header}>
+      <View style={[styles.header, { flexDirection: 'row', alignItems: 'center', gap: 10 }]}>
+        {navigation.canGoBack() ? (
+          <Pressable
+            onPress={() => navigation.goBack()}
+            style={({ pressed }) => ({
+              width: 38,
+              height: 38,
+              borderRadius: 19,
+              alignItems: 'center',
+              justifyContent: 'center',
+              backgroundColor: theme.surface,
+              borderWidth: 1,
+              borderColor: theme.outlineVariant,
+              opacity: pressed ? 0.7 : 1,
+            })}
+            accessibilityRole="button"
+            hitSlop={6}
+          >
+            <MaterialCommunityIcons name="arrow-right" size={20} color={theme.onSurface} />
+          </Pressable>
+        ) : null}
         <Text style={[styles.title, { color: theme.onBackground }]}>{t('settings.title')}</Text>
       </View>
       <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>

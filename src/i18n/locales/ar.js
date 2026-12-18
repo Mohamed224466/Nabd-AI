@@ -180,7 +180,7 @@ export default {
   'photo.localNote': 'الصورة تُحفظ على جهازك فقط ولا تُرفع لأي خادم',
 
   'profile.sectionTitle': 'أفراد العائلة',
-  'profile.sectionSub': 'قسّم الأدوية حسب لكل فرد من أفراد العائلة',
+  'profile.sectionSub': 'قسّم الأدوية لكل فرد من أفراد العائلة',
   'profile.add': 'إضافة فرد',
   'profile.rename': 'إعادة تسمية',
   'profile.delete': 'حذف الفرد',

@@ -21,7 +21,7 @@
  */
 
 export const VITAL_TYPES = [
-  { key: 'bloodPressure', label: 'ضغط الدم', unit: 'mmHg', icon: 'water-pump' },
+  { key: 'bloodPressure', label: 'ضغط الدم', unit: 'mmHg', icon: 'gauge' },
   { key: 'heartRate', label: 'نبض القلب', unit: 'bpm', icon: 'heart-pulse' },
   { key: 'bloodGlucose', label: 'سكر الدم', unit: 'mg/dL', icon: 'water-percent' },
   { key: 'temperature', label: 'الحرارة', unit: '°C', icon: 'thermometer' },
