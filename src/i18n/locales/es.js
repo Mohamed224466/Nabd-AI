@@ -155,7 +155,7 @@ export default {
   'about.sectionTitle': 'Acerca de y legal',
   'about.sectionSub': 'Información de la app, versión y avisos legales',
   'about.versionLabel': 'Versión de la aplicación',
-  'about.versionValue': 'v1.0.2',
+  'about.versionValue': 'v1.0.3',
   'about.developer': 'Desarrollado por: Mohamed Ibrahim',
   'about.privacyButton': 'Política de privacidad',
   'about.privacyTitle': 'Política de privacidad',

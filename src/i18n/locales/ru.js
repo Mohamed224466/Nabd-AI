@@ -155,7 +155,7 @@ export default {
   'about.sectionTitle': 'О приложении и правовая информация',
   'about.sectionSub': 'О приложении: версия и правовая информация',
   'about.versionLabel': 'Версия приложения',
-  'about.versionValue': 'v1.0.2',
+  'about.versionValue': 'v1.0.3',
   'about.developer': 'Разработчик: Мухаммед Ибрагим',
   'about.privacyButton': 'Политика конфиденциальности',
   'about.privacyTitle': 'Политика конфиденциальности',

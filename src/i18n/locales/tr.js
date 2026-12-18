@@ -155,7 +155,7 @@ export default {
   'about.sectionTitle': 'Hakkında ve Yasal',
   'about.sectionSub': 'Uygulama bilgisi, sürüm ve yasal bildirimler',
   'about.versionLabel': 'Uygulama sürümü',
-  'about.versionValue': 'v1.0.2',
+  'about.versionValue': 'v1.0.3',
   'about.developer': 'Geliştirici: Mohamed Ibrahim',
   'about.privacyButton': 'Gizlilik Politikası',
   'about.privacyTitle': 'Gizlilik Politikası',

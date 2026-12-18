@@ -239,7 +239,7 @@ export default {
   'about.sectionTitle': 'حول التطبيق',
   'about.sectionSub': 'معلومات التطبيق والإصدار والتنويهات القانونية',
   'about.versionLabel': 'إصدار التطبيق',
-  'about.versionValue': 'v1.0.2',
+  'about.versionValue': 'v1.0.3',
   'about.developer': 'تطوير: محمد إبراهيم',
   'about.privacyButton': 'سياسة الخصوصية',
   'about.privacyTitle': 'سياسة الخصوصية',
