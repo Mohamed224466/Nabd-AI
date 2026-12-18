@@ -365,15 +365,11 @@ export async function synthesizeCloudflareTts(text, { dialect = 'egyptian', lang
 
 /**
  * Synthesize one speech chunk using:
- * 1) Direct Microsoft Edge Neural TTS on native Android (from user's own IP)
- * 2) Our fast free Cloudflare Worker TTS (`nabd-tts.mo6988676.workers.dev`) on Web & Android
- * 3) Gemini 2.5 Flash Neural TTS as backup (NO robotic system voice!)
+ * 1) Primary (always-on): Our fast free Cloudflare Worker TTS (`nabd-tts.mo6988676.workers.dev`)
+ * 2) Backup only if Worker fails: Gemini 2.5 Flash Neural TTS (NO robotic system voice!)
  * Returns `{ uri, engine, error }`.
  */
 export async function synthesizeNeuralChunk(text, { dialect = 'egyptian', lang = 'ar' } = {}) {
-  const edgeUri = await synthesizeEdgeNeuralSpeech(text, { dialect, lang });
-  if (edgeUri) return { uri: edgeUri, engine: 'edge', error: null };
-
   const cfUri = await synthesizeCloudflareTts(text, { dialect, lang });
   if (cfUri) return { uri: cfUri, engine: 'cloudflare', error: null };
 

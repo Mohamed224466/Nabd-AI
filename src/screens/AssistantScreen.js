@@ -113,10 +113,9 @@ export default function AssistantScreen() {
       q.nextPromise || synthesizeNeuralChunk(q.chunks[q.index], { dialect, lang });
     q.nextPromise = null;
 
-    // Only prefetch the next chunk on native (Edge TTS has no 3-RPM cap;
-    // on Web Gemini TTS has a strict free-tier RPM limit, so avoid parallel calls).
+    // Prefetch the next chunk in parallel via our fast Cloudflare TTS Worker
     const nextIdx = q.index + 1;
-    if (Platform.OS !== 'web' && nextIdx < q.chunks.length) {
+    if (nextIdx < q.chunks.length) {
       q.nextPromise = synthesizeNeuralChunk(q.chunks[nextIdx], { dialect, lang });
     }
 
@@ -290,10 +289,7 @@ export default function AssistantScreen() {
       }
     }
 
-    // On Web, keep the message in a single Gemini TTS request to avoid hitting
-    // Gemini's 3-RPM free-tier limit with multiple chunks.
-    const cleanedFull = String(text || '').replace(/[*_`#]+/g, ' ').replace(/\s+/g, ' ').trim();
-    const chunks = Platform.OS === 'web' ? (cleanedFull ? [cleanedFull] : []) : splitIntoSpeechChunks(text);
+    const chunks = splitIntoSpeechChunks(text);
     if (chunks.length === 0) return;
 
     const reqId = speakReqIdRef.current;
