@@ -1,6 +1,6 @@
 {
-  "latestVersion": "1.0.3",
+  "latestVersion": "1.0.4",
   "downloadUrl": "https://mohamed224466.github.io/Nabd-AI/",
-  "apkUrl": "https://expo.dev/artifacts/eas/C_-jjRbSSs_TBHK_hwiejt_c4GGEseWBHu47hJ3RlFs.apk",
-  "notes": "الإصدار 1.0.3: صوت مساعد ذكي فائق السرعة ودائم عبر Cloudflare Worker مع التقطيع والتحضير المسبق، سماء واقعية متحركة بانتقال ناعم، شريط تبويبات عصري، وتحسينات الويب والمنبه."
+  "apkUrl": "https://expo.dev/artifacts/eas/r6sJWfMxbcuU_eWcvoSbKINpge5YOQVdNz6mo3E6cGc.apk",
+  "notes": "الإصدار 1.0.4 (تحديث مهم): إصلاح خطأ إضافة الدواء بالكامل، تسريع ردود الذكاء الاصطناعي 3 أضعاف، تسريع نطق الصوت لأقل من ثانية، تفعيل الأذونات المباشرة من نفس الواجهة، وتحكم كامل للمساعد الذكي في كل بيانات التطبيق."
 }
