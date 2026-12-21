@@ -281,8 +281,12 @@ export default function HomeScreen() {
       <View style={styles.header}>
         <View style={styles.headerRow}>
           <View style={styles.headerText}>
-            <Text style={[styles.title, { color: theme.onBackground }]}>{t('home.title')}</Text>
-            <Text style={[styles.date, { color: theme.onSurfaceVariant }]}>{todayLabel(lang)}</Text>
+            <Text style={[styles.title, { color: theme.onBackground }]} numberOfLines={1} adjustsFontSizeToFit>
+              {t('home.title')}
+            </Text>
+            <Text style={[styles.date, { color: theme.onSurfaceVariant }]} numberOfLines={1}>
+              {todayLabel(lang)}
+            </Text>
           </View>
           <Pressable
             style={({ pressed }) => [
@@ -385,10 +389,13 @@ export default function HomeScreen() {
             <View style={styles.heroNextPill}>
               <MaterialCommunityIcons name="clock-outline" size={15} color={theme.onPrimary} />
               <Text style={[styles.heroNextText, { color: theme.onPrimary }]} numberOfLines={1}>
-                {t('home.nextDose', {
-                  name: nextSlot.med.name,
-                  time: formatTimeLabel(nextSlot.doseTime, t),
-                })}
+                {(() => {
+                  const { hour, minute } = parseTimeParts(nextSlot.doseTime);
+                  return t('home.nextDose', {
+                    name: nextSlot.med.name,
+                    time: formatTimeLabel(hour, minute, t),
+                  });
+                })()}
               </Text>
             </View>
           ) : (

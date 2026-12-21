@@ -30,16 +30,6 @@ function ErrorFallback({ error, componentStack, onRetry }) {
           />
           <Text style={[styles.title, { color: theme.onSurface }]}>{t('error.title')}</Text>
           <Text style={[styles.body, { color: theme.onSurfaceVariant }]}>{t('error.body')}</Text>
-          <View style={[styles.detailBox, { backgroundColor: theme.surfaceVariant, borderColor: theme.border }]}>
-            <Text selectable style={[styles.detail, { color: theme.onSurface }]}>
-              {detail}
-            </Text>
-            {componentStack ? (
-              <Text selectable style={[styles.detail, styles.componentStack, { color: theme.onSurfaceVariant }]}>
-                {componentStack}
-              </Text>
-            ) : null}
-          </View>
           <Pressable
             onPress={onRetry}
             accessibilityRole="button"
@@ -51,6 +41,16 @@ function ErrorFallback({ error, componentStack, onRetry }) {
           >
             <Text style={[styles.retryText, { color: theme.onPrimary }]}>{t('error.retry')}</Text>
           </Pressable>
+          <View style={[styles.detailBox, { backgroundColor: theme.surfaceVariant, borderColor: theme.border }]}>
+            <Text selectable style={[styles.detail, { color: theme.onSurface }]}>
+              {detail}
+            </Text>
+            {componentStack ? (
+              <Text selectable style={[styles.detail, styles.componentStack, { color: theme.onSurfaceVariant }]}>
+                {componentStack}
+              </Text>
+            ) : null}
+          </View>
         </View>
       </ScrollView>
     </View>

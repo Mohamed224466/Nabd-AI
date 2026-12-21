@@ -68,6 +68,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     padding: Layout.lg,
     alignItems: 'center',
+    zIndex: 2,
+    opacity: 1,
     ...Layout.elevation2,
   },
   iconCircle: {

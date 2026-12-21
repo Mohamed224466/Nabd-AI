@@ -99,11 +99,32 @@ export function useI18n() {
 }
 
 /**
- * Format an hour/minute pair as a localized 12-hour label ("8:30 ص").
+ * Format an hour/minute pair OR an "HH:MM" string as a localized 12-hour label ("8:30 ص").
  * Uses the active translation for the AM/PM marker via the passed `t`.
  */
-export function formatTimeLabel(hour, minute, t) {
-  const period = hour >= 12 ? t('time.pm') : t('time.am');
+export function formatTimeLabel(hourOrStr, minuteOrT, maybeT) {
+  let hour = 8;
+  let minute = 0;
+  let tFn = maybeT;
+
+  if (typeof hourOrStr === 'string' && hourOrStr.includes(':')) {
+    const [hStr, mStr] = hourOrStr.split(':');
+    hour = Number.isFinite(parseInt(hStr, 10)) ? parseInt(hStr, 10) : 8;
+    minute = Number.isFinite(parseInt(mStr, 10)) ? parseInt(mStr, 10) : 0;
+    if (typeof minuteOrT === 'function') tFn = minuteOrT;
+  } else {
+    hour = Number.isFinite(Number(hourOrStr)) ? Number(hourOrStr) : 8;
+    minute = Number.isFinite(Number(minuteOrT)) ? Number(minuteOrT) : 0;
+  }
+
+  const period =
+    typeof tFn === 'function'
+      ? hour >= 12
+        ? tFn('time.pm')
+        : tFn('time.am')
+      : hour >= 12
+        ? 'PM'
+        : 'AM';
   const h = hour % 12 === 0 ? 12 : hour % 12;
   const m = String(minute).padStart(2, '0');
   return `${h}:${m} ${period}`;

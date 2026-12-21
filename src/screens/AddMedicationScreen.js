@@ -326,7 +326,39 @@ export default function AddMedicationScreen() {
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: theme.background }]} edges={['top', 'bottom']}>
-      <View style={styles.header}>
+      <View
+        style={[
+          styles.header,
+          {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 10,
+            borderBottomWidth: 1,
+            borderBottomColor: theme.border,
+          },
+        ]}
+      >
+        {navigation.canGoBack() ? (
+          <Pressable
+            onPress={() => navigation.goBack()}
+            style={({ pressed }) => ({
+              width: 38,
+              height: 38,
+              borderRadius: 19,
+              alignItems: 'center',
+              justifyContent: 'center',
+              backgroundColor: theme.surface,
+              borderWidth: 1,
+              borderColor: theme.outlineVariant,
+              opacity: pressed ? 0.7 : 1,
+            })}
+            accessibilityRole="button"
+            accessibilityLabel={t('alarm.cancel')}
+            hitSlop={6}
+          >
+            <MaterialCommunityIcons name="arrow-right" size={20} color={theme.onSurface} />
+          </Pressable>
+        ) : null}
         <Text style={[styles.title, { color: theme.onBackground }]}>
           {editing ? t('add.editTitle') : t('add.title')}
         </Text>
