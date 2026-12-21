@@ -338,4 +338,6 @@ export default {
   "home.greetingAfternoon": "Bon après-midi",
   "home.greetingEvening": "Bonsoir",
   "home.nextDose": "Prochaine dose : {name} • {time}",
+  "settings.grantInAppPerms": "Autoriser maintenant (Notif & Micro)",
+  "settings.inAppPermsGranted": "Notifications et micro activés ✓",
 };

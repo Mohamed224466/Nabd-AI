@@ -14,6 +14,7 @@ const REQUIRED_PERMISSIONS = [
   'android.permission.USE_EXACT_ALARM',
   'android.permission.POST_NOTIFICATIONS',
   'android.permission.SYSTEM_ALERT_WINDOW',
+  'android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS',
 ];
 
 /**

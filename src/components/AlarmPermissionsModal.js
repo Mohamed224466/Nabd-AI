@@ -1,12 +1,15 @@
-import React from 'react';
-import { Linking, Modal, Platform, StyleSheet, Text, View } from 'react-native';
+import React, { useCallback, useEffect, useState } from 'react';
+import { AppState, Linking, Modal, Platform, StyleSheet, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { requestRecordingPermissionsAsync } from 'expo-audio';
 import { useTheme } from '../context/ThemeContext';
 import { useI18n } from '../i18n';
 import { Layout } from '../constants/Layout';
 import {
+  hasPermissions,
   openBatteryOptimizationSettings,
   openExactAlarmSettings,
+  requestPermissions,
 } from '../services/NotificationService';
 import AppButton from './AppButton';
 
@@ -29,12 +32,48 @@ export async function openFullScreenPermissionSettings() {
 }
 
 /**
- * First-launch Android prompt guiding the user to grant overlay + full-screen
- * alarm permissions so medication alarms wake the screen and open immediately.
+ * First-launch Android prompt that triggers native in-app system permission
+ * dialogs (notifications + microphone) directly on screen, and provides
+ * one-tap shortcuts for Android 14+ special permissions (full-screen alarm,
+ * exact alarm, battery optimization) that Android requires toggling in OS UI.
  */
 export default function AlarmPermissionsModal({ visible, onDismiss }) {
   const { theme } = useTheme();
   const { t } = useI18n();
+  const [notifGranted, setNotifGranted] = useState(false);
+  const [requesting, setRequesting] = useState(false);
+
+  const refreshStatus = useCallback(async () => {
+    try {
+      const ok = await hasPermissions();
+      setNotifGranted(Boolean(ok));
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!visible) return;
+    refreshStatus();
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') refreshStatus();
+    });
+    return () => sub.remove();
+  }, [visible, refreshStatus]);
+
+  async function handleRequestInAppDialogs() {
+    if (requesting) return;
+    setRequesting(true);
+    try {
+      // 1. Native Android 13+ system popup dialog right inside the app
+      const granted = await requestPermissions();
+      setNotifGranted(Boolean(granted));
+      // 2. Native microphone popup dialog for voice AI right inside the app
+      await requestRecordingPermissionsAsync().catch(() => {});
+    } finally {
+      setRequesting(false);
+    }
+  }
 
   if (Platform.OS !== 'android') return null;
 
@@ -53,8 +92,21 @@ export default function AlarmPermissionsModal({ visible, onDismiss }) {
           </Text>
 
           <View style={styles.actions}>
+            {/* Direct in-app Android popup dialogs (no leaving the app) */}
             <AppButton
               variant="primary"
+              icon={notifGranted ? 'check-circle-outline' : 'bell-ring-outline'}
+              label={
+                notifGranted
+                  ? t('settings.inAppPermsGranted')
+                  : t('settings.grantInAppPerms')
+              }
+              onPress={handleRequestInAppDialogs}
+              disabled={requesting}
+            />
+            {/* Android OS special alarm toggles (one-tap direct page) */}
+            <AppButton
+              variant="secondary"
               icon="fullscreen"
               label={t('settings.allowFullScreen')}
               onPress={openFullScreenPermissionSettings}
@@ -70,12 +122,6 @@ export default function AlarmPermissionsModal({ visible, onDismiss }) {
               icon="battery-heart-outline"
               label={t('settings.disableBatteryOpt')}
               onPress={openBatteryOptimizationSettings}
-            />
-            <AppButton
-              variant="secondary"
-              icon="layers-outline"
-              label={t('settings.allowOverlay')}
-              onPress={openOverlayPermissionSettings}
             />
             <AppButton
               variant="neutral"
@@ -103,6 +149,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     padding: Layout.lg,
     alignItems: 'center',
+    zIndex: 2,
     ...Layout.elevation2,
   },
   iconWrap: {

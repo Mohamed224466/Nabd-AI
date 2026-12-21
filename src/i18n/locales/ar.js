@@ -422,4 +422,6 @@ export default {
   "home.greetingAfternoon": "طاب يومك",
   "home.greetingEvening": "مساء الخير",
   "home.nextDose": "الجرعة القادمة: {name} • {time}",
+  "settings.grantInAppPerms": "السماح الآن (الإشعارات والميكروفون)",
+  "settings.inAppPermsGranted": "تم تفعيل الإشعارات والميكروفون ✓",
 };

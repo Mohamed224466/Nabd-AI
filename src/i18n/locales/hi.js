@@ -338,4 +338,6 @@ export default {
   "home.greetingAfternoon": "नमस्कार",
   "home.greetingEvening": "शुभ संध्या",
   "home.nextDose": "अगली खुराक: {name} • {time}",
+  "settings.grantInAppPerms": "अभी अनुमति दें (सूचनाएँ और माइक)",
+  "settings.inAppPermsGranted": "सूचनाएँ और माइक चालू हैं ✓",
 };

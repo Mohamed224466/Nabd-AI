@@ -338,4 +338,6 @@ export default {
   "home.greetingAfternoon": "下午好",
   "home.greetingEvening": "晚上好",
   "home.nextDose": "下次服药：{name} • {time}",
+  "settings.grantInAppPerms": "立即允许（通知与麦克风）",
+  "settings.inAppPermsGranted": "已开启通知与麦克风 ✓",
 };

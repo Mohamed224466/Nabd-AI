@@ -421,4 +421,6 @@ export default {
   "home.greetingAfternoon": "Good afternoon",
   "home.greetingEvening": "Good evening",
   "home.nextDose": "Next dose: {name} • {time}",
+  "settings.grantInAppPerms": "Allow Now (Notifications & Mic)",
+  "settings.inAppPermsGranted": "Notifications & Mic Enabled ✓",
 };

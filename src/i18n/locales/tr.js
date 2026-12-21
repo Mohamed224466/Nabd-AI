@@ -338,4 +338,6 @@ export default {
   "home.greetingAfternoon": "İyi günler",
   "home.greetingEvening": "İyi akşamlar",
   "home.nextDose": "Sıradaki doz: {name} • {time}",
+  "settings.grantInAppPerms": "Şimdi İzin Ver (Bildirim ve Mikrofon)",
+  "settings.inAppPermsGranted": "Bildirim ve Mikrofon Açık ✓",
 };

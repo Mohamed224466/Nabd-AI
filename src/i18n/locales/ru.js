@@ -338,4 +338,6 @@ export default {
   "home.greetingAfternoon": "Добрый день",
   "home.greetingEvening": "Добрый вечер",
   "home.nextDose": "Следующая доза: {name} • {time}",
+  "settings.grantInAppPerms": "Разрешить сейчас (Уведомления и микрофон)",
+  "settings.inAppPermsGranted": "Уведомления и микрофон включены ✓",
 };
