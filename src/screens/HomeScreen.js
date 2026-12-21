@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { Alert, Image, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Image, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -212,6 +212,18 @@ export default function HomeScreen() {
 
   const handleDeleteMedication = useCallback(
     (med) => {
+      const doDelete = async () => {
+        await cancelReminders(med.notificationIds || []);
+        if (med.imageUri) deleteMediaFile(med.imageUri);
+        await deleteMedication(med.id);
+        await load();
+      };
+      if (Platform.OS === 'web' && typeof window !== 'undefined' && typeof window.confirm === 'function') {
+        if (window.confirm(`${t('home.deleteConfirmTitle', { name: med.name })}\n${t('home.deleteConfirmBody')}`)) {
+          doDelete();
+        }
+        return;
+      }
       Alert.alert(
         t('home.deleteConfirmTitle', { name: med.name }),
         t('home.deleteConfirmBody'),
@@ -220,12 +232,7 @@ export default function HomeScreen() {
           {
             text: t('home.deleteMed'),
             style: 'destructive',
-            onPress: async () => {
-              await cancelReminders(med.notificationIds || []);
-              if (med.imageUri) deleteMediaFile(med.imageUri);
-              await deleteMedication(med.id);
-              await load();
-            },
+            onPress: doDelete,
           },
         ]
       );

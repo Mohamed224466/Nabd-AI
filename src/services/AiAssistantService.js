@@ -54,10 +54,10 @@ import { deleteMediaFile } from './MediaService';
  */
 
 const FALLBACK_GEMINI_MODELS = [
-  'gemini-2.5-flash',
   'gemini-2.5-flash-lite',
+  'gemini-2.5-flash',
+  'gemini-2.0-flash-lite',
   'gemini-2.0-flash',
-  'gemini-1.5-flash',
 ];
 const VALID_FOOD_RELATIONS = ['before_meal', 'after_meal', 'with_meal', 'none'];
 const VALID_VITAL_KEYS = VITAL_TYPES.map((v) => v.key);
@@ -102,14 +102,19 @@ async function getCandidateModels(apiKey) {
         )
         .map((m) => cleanModelId(m.name));
 
-      // Prefer flash models (fast + huge free tier), newest first, then any other gemini model
+      // Prefer ultra-fast flash-lite / flash models first for low-latency chat
       const ranked = usable.sort((a, b) => {
-        const aFlash = /flash/i.test(a) ? 0 : 1;
-        const bFlash = /flash/i.test(b) ? 0 : 1;
-        if (aFlash !== bFlash) return aFlash - bFlash;
-        const aPreview = /preview|exp/i.test(a) ? 1 : 0;
-        const bPreview = /preview|exp/i.test(b) ? 1 : 0;
-        if (aPreview !== bPreview) return aPreview - bPreview;
+        const score = (m) => {
+          if (/2\.5-flash-lite/i.test(m) && !/preview|exp/i.test(m)) return 0;
+          if (/2\.5-flash(?!-lite)/i.test(m) && !/preview|exp/i.test(m)) return 1;
+          if (/2\.0-flash-lite/i.test(m) && !/preview|exp/i.test(m)) return 2;
+          if (/2\.0-flash/i.test(m) && !/preview|exp/i.test(m)) return 3;
+          if (/flash/i.test(m) && !/preview|exp/i.test(m)) return 4;
+          if (/flash/i.test(m)) return 5;
+          return 6;
+        };
+        const diff = score(a) - score(b);
+        if (diff !== 0) return diff;
         return b.localeCompare(a);
       });
 
@@ -424,9 +429,14 @@ async function executeSingleAction(
       meds.find((m) => targetName && m.name.toLowerCase().includes(targetName));
     if (!existing) return null;
 
-    const times = normalizeDoseTimes(action.doseTimes, existing.doseTime);
+    const times = action.doseTimes
+      ? normalizeDoseTimes(action.doseTimes, existing.doseTime)
+      : getMedicationDoseTimes(existing);
     const updated = createMedication({
       ...existing,
+      ...(action.newName ? { name: String(action.newName).trim() } : {}),
+      ...(action.dosage !== undefined ? { dosage: String(action.dosage).trim() } : {}),
+      ...(MEDICATION_FORMS.includes(action.form) ? { form: action.form } : {}),
       doseTime: times[0],
       doseTimes: times,
       ...(VALID_FOOD_RELATIONS.includes(action.foodRelation)
@@ -665,6 +675,12 @@ async function callGeminiWithFallback({ apiKey, systemInstruction, contents }) {
 
   for (const model of models) {
     let response;
+    const isGemini25 = /gemini-2\.5/i.test(model);
+    const generationConfig = {
+      responseMimeType: 'application/json',
+      temperature: 0.4,
+      ...(isGemini25 ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
+    };
     try {
       response = await fetch(geminiUrlFor(model, apiKey), {
         method: 'POST',
@@ -672,10 +688,7 @@ async function callGeminiWithFallback({ apiKey, systemInstruction, contents }) {
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: systemInstruction }] },
           contents,
-          generationConfig: {
-            responseMimeType: 'application/json',
-            temperature: 0.4,
-          },
+          generationConfig,
         }),
       });
     } catch (netErr) {

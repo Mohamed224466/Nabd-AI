@@ -313,16 +313,12 @@ export default {
       if (text.length > 2000) text = text.slice(0, 2000);
 
       let audioBytes = null;
-      let contentType = 'audio/wav';
-      let engine = 'silma-tts-v1';
+      let contentType = 'audio/mpeg';
+      let engine = 'google-tts';
       const uObj = new URL(request.url);
       const forceEngine = uObj.searchParams.get('engine');
 
-      if (forceEngine === 'google') {
-        audioBytes = await synthesizeGoogleTts(text, lang || voice.split('-')[0] || 'ar');
-        contentType = 'audio/mpeg';
-        engine = 'google-tts';
-      } else {
+      if (forceEngine === 'silma') {
         try {
           audioBytes = await synthesizeSilmaTts(text, env?.HF_TOKEN || '');
           contentType = 'audio/wav';
@@ -332,6 +328,11 @@ export default {
           contentType = 'audio/mpeg';
           engine = 'google-tts-fallback';
         }
+      } else {
+        // Default: ultra-fast sub-second speech delivery
+        audioBytes = await synthesizeGoogleTts(text, lang || voice.split('-')[0] || 'ar');
+        contentType = 'audio/mpeg';
+        engine = 'google-tts-fast';
       }
 
       return new Response(audioBytes, {
