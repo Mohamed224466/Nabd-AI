@@ -3,7 +3,7 @@
     "short_name": "نبض AI",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#F8FAFC",
+    "background_color": "#FFFFFF",
     "theme_color": "#0E7490",
     "description": "تطبيق نبض AI — رفيقك الذكي لمواعيد الأدوية وصحة العيلة بدون إنترنت",
     "orientation": "portrait-primary",

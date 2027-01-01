@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../data/services/alarm_service.dart';
+import '../../data/services/legacy_migration_service.dart';
 import '../../data/services/storage_service.dart';
 import '../../domain/models/app_models.dart';
 import 'app_themes.dart';
@@ -35,6 +36,7 @@ class AppState extends ChangeNotifier {
   bool get isArabic => localeCode == 'ar';
 
   Future<void> init() async {
+    final migrated = await LegacyMigrationService(storage).migrateIfNeeded();
     onboarded = await storage.hasCompletedOnboarding();
     themeKey = await storage.getThemeKey();
     localeCode = await storage.getLocaleCode();
@@ -53,6 +55,11 @@ class AppState extends ChangeNotifier {
     doctorNotes = await storage.getDoctorNotes();
     chatHistory = await storage.getChatHistory();
     aiMemory = await storage.getAiMemory();
+    if (migrated && medications.isNotEmpty) {
+      for (final med in medications) {
+        await AlarmService.instance.scheduleMedicationAlarms(med, soundId: alarmSound);
+      }
+    }
     ready = true;
     notifyListeners();
   }
