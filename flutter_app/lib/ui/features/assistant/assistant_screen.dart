@@ -360,7 +360,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
     return Scaffold(
       backgroundColor: theme.background,
       appBar: AppBar(
-        title: const Text('المساعد الذكي نبض AI', style: TextStyle(fontWeight: FontWeight.w700)),
+        title: const Text('نبض AI', style: TextStyle(fontWeight: FontWeight.w700)),
         actions: [
           IconButton(
             tooltip: _autoSpeak ? 'إيقاف القراءة التلقائية' : 'تفعيل القراءة التلقائية للردود',
@@ -431,6 +431,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
                     (d) => Padding(
                       padding: const EdgeInsets.only(left: 6),
                       child: ChoiceChip(
+                        showCheckmark: false,
                         label: Text(d.$2, style: const TextStyle(fontSize: 12.5)),
                         selected: widget.appState.aiDialect == d.$1,
                         onSelected: (_) => setState(() => widget.appState.setDialect(d.$1)),

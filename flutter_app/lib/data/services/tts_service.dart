@@ -17,7 +17,7 @@ class TtsService {
     final chunks = <String>[];
     var cur = '';
     for (final s in sentences) {
-      final limit = chunks.isEmpty ? 110 : 220;
+      final limit = chunks.isEmpty ? 75 : 220;
       if (cur.isEmpty) {
         cur = s;
       } else if (cur.length + 1 + s.length <= limit) {

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../../domain/models/app_models.dart';
+import 'streaming_http_client.dart';
 
 class AiStreamResult {
   final String visibleReply;
@@ -216,7 +217,7 @@ $stateJson
         },
       });
 
-      final client = http.Client();
+      final client = createStreamingHttpClient();
       try {
         final req = http.Request('POST', uri)
           ..headers['Content-Type'] = 'application/json'
