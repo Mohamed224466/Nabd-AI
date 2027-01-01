@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/app_icons.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../../domain/models/app_models.dart';
 import '../../core/app_state.dart';
@@ -229,7 +230,7 @@ class _DoctorScreenState extends State<DoctorScreen> {
                     .map(
                       (m) => ListTile(
                         dense: true,
-                        leading: Icon(Icons.medication_outlined, color: cs.primary),
+                        leading: Icon(MdiIcons.pill, color: cs.primary),
                         title: Text(m.name, style: const TextStyle(fontWeight: FontWeight.w700)),
                         subtitle: Text(
                           '${m.dosage.isNotEmpty ? '${m.dosage} • ' : ''}${m.doseTimes.map(formatTime12h).join('، ')}',
@@ -249,7 +250,7 @@ class _DoctorScreenState extends State<DoctorScreen> {
                 padding: const EdgeInsets.all(28),
                 child: Column(
                   children: [
-                    Icon(Icons.medical_information_outlined, size: 42, color: cs.primary),
+                    Icon(MdiIcons.doctor, size: 42, color: cs.primary),
                     const SizedBox(height: 10),
                     const Text('لا توجد ملاحظات طبيب بعد', style: TextStyle(fontWeight: FontWeight.w700)),
                   ],
@@ -263,7 +264,7 @@ class _DoctorScreenState extends State<DoctorScreen> {
                 child: ListTile(
                   leading: CircleAvatar(
                     backgroundColor: cs.primaryContainer,
-                    child: Icon(Icons.local_hospital_outlined, color: cs.primary),
+                    child: Icon(MdiIcons.doctor, color: cs.primary),
                   ),
                   title: Text(n.doctorName, style: const TextStyle(fontWeight: FontWeight.w700)),
                   subtitle: Text('${n.content}\n${n.createdAt}'),

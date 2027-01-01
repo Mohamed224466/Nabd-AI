@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../../core/app_icons.dart';
 import '../../../domain/models/app_models.dart';
 import '../../core/app_state.dart';
 
@@ -255,12 +256,12 @@ class _VitalsScreenState extends State<VitalsScreen> {
   }
 
   IconData _iconFor(String type) => switch (type) {
-        'bloodPressure' => Icons.speed,
-        'heartRate' => Icons.monitor_heart_outlined,
-        'bloodGlucose' => Icons.water_drop_outlined,
-        'temperature' => Icons.thermostat_outlined,
-        'spo2' => Icons.air_outlined,
-        _ => Icons.monitor_weight_outlined,
+        'bloodPressure' => MdiIcons.gauge,
+        'heartRate' => MdiIcons.heartPulse,
+        'bloodGlucose' => MdiIcons.waterOutline,
+        'temperature' => MdiIcons.thermometer,
+        'spo2' => MdiIcons.lungs,
+        _ => MdiIcons.scaleBathroom,
       };
 
   String _labelFor(String type) => switch (type) {
@@ -368,7 +369,7 @@ class _VitalsScreenState extends State<VitalsScreen> {
                 padding: const EdgeInsets.all(28),
                 child: Column(
                   children: [
-                    Icon(Icons.monitor_heart_outlined, size: 42, color: cs.primary),
+                    Icon(MdiIcons.heartPulse, size: 42, color: cs.primary),
                     const SizedBox(height: 10),
                     const Text('لا توجد قياسات مسجلة بعد', style: TextStyle(fontWeight: FontWeight.w700)),
                   ],

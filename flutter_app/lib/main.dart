@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'ui/core/app_icons.dart';
 import 'data/services/alarm_service.dart';
 import 'data/services/storage_service.dart';
 import 'ui/core/app_l10n.dart';
@@ -103,10 +104,10 @@ class _MainTabsShellState extends State<MainTabsShell> {
     ];
 
     final tabs = [
-      (icon: Icons.medication_rounded, label: tr(lang, 'tab.today')),
-      (icon: Icons.monitor_heart_rounded, label: tr(lang, 'tab.vitals')),
-      (icon: Icons.description_outlined, label: tr(lang, 'tab.archive')),
-      (icon: Icons.medical_services_outlined, label: tr(lang, 'tab.doctor')),
+      (icon: MdiIcons.pill, label: tr(lang, 'tab.today')),
+      (icon: MdiIcons.heartPulse, label: tr(lang, 'tab.vitals')),
+      (icon: MdiIcons.fileDocumentOutline, label: tr(lang, 'tab.archive')),
+      (icon: MdiIcons.doctor, label: tr(lang, 'tab.doctor')),
     ];
 
     return Scaffold(

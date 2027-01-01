@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/app_icons.dart';
 import '../../core/app_panel.dart';
 import '../../core/app_state.dart';
 import '../../core/app_themes.dart';
@@ -97,13 +98,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> with SingleTickerPr
                 style: TextStyle(fontSize: 14, height: 1.6, color: theme.onSurfaceVariant),
               ),
               const SizedBox(height: 16),
-              _policyCard(theme, Icons.health_and_safety_outlined, 'مسؤوليتك الصحية',
+              _policyCard(theme, MdiIcons.accountHeartOutline, 'مسؤوليتك الصحية',
                   'التطبيق أداة مساعدة لتنظيم الأدوية ولا يغني عن زيارة الطبيب المختص.'),
-              _policyCard(theme, Icons.shield_outlined, 'خصوصية كاملة 100%',
+              _policyCard(theme, MdiIcons.shieldLockOutline, 'خصوصية كاملة 100%',
                   'جميع بياناتك وصورك محفوظة محلياً على جهازك فقط بدون أي تتبع.'),
-              _policyCard(theme, Icons.event_available_outlined, 'تاريخ الصلاحية',
+              _policyCard(theme, MdiIcons.calendarClockOutline, 'تاريخ الصلاحية',
                   'راجع تواريخ صلاحية الأدوية واحفظها في مكان جاف بعيداً عن الأطفال.'),
-              _policyCard(theme, Icons.vibration_rounded, 'الصوت والاهتزاز',
+              _policyCard(theme, MdiIcons.vibrate, 'الصوت والاهتزاز',
                   'نغمات واضحة ومنبه بملء الشاشة لمواعيد الجرعات قبل أو بعد الأكل.'),
 
               AppPanel(

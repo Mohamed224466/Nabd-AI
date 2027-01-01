@@ -41,3 +41,7 @@ flutter:
     - assets/sounds/gentle_alert.wav
     - assets/sounds/radar_pulse.wav
     - assets/sounds/soft_bells.wav
+  fonts:
+    - family: MaterialCommunityIcons
+      fonts:
+        - asset: assets/fonts/MaterialCommunityIcons.ttf

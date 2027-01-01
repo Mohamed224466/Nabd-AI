@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import '../../core/app_icons.dart';
 import '../../../domain/models/app_models.dart';
 import '../../core/app_l10n.dart';
 import '../../core/app_panel.dart';
@@ -219,7 +220,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Icon(Icons.smart_toy_outlined, size: 20, color: theme.onPrimary),
+                                Icon(MdiIcons.robotHappyOutline, size: 20, color: theme.onPrimary),
                                 const SizedBox(width: 6),
                                 Text(
                                   tr(state.localeCode, 'home.aiBtn'),
@@ -237,14 +238,14 @@ class _HomeScreenState extends State<HomeScreen> {
                       const SizedBox(width: 8),
                       _headerCircleButton(
                         theme: theme,
-                        icon: Icons.help_outline_rounded,
+                        icon: MdiIcons.helpCircleOutline,
                         tooltip: 'دليل استخدام التطبيق',
                         onTap: () => _showGuideDialog(context),
                       ),
                       const SizedBox(width: 8),
                       _headerCircleButton(
                         theme: theme,
-                        icon: Icons.settings_rounded,
+                        icon: MdiIcons.cog,
                         tooltip: 'الإعدادات',
                         onTap: () => Navigator.push(
                           context,
@@ -355,7 +356,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                           child: Row(
                                             mainAxisSize: MainAxisSize.min,
                                             children: [
-                                              const Icon(Icons.access_time, size: 15, color: Colors.white),
+                                              Icon(MdiIcons.clockOutline, size: 15, color: Colors.white),
                                               const SizedBox(width: 6),
                                               Flexible(
                                                 child: Text(
@@ -432,7 +433,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   shape: BoxShape.circle,
                                 ),
                                 child: Icon(
-                                  Icons.medication_rounded,
+                                  MdiIcons.pill,
                                   size: 46,
                                   color: theme.onPrimaryContainer,
                                 ),
@@ -481,10 +482,10 @@ class _HomeScreenState extends State<HomeScreen> {
                                   ? theme.onWarningContainer
                                   : theme.onPrimaryContainer;
                           final statusIcon = isTaken
-                              ? Icons.check_circle_rounded
+                              ? MdiIcons.checkCircle
                               : isSnoozed
-                                  ? Icons.snooze_rounded
-                                  : Icons.access_time_rounded;
+                                  ? MdiIcons.alarmSnooze
+                                  : MdiIcons.clockOutline;
                           final statusLabel = isTaken
                               ? 'تم الأخذ'
                               : isSnoozed
@@ -499,7 +500,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   padding: EdgeInsets.only(top: idx == 0 ? 4 : 14, bottom: 8, left: 4, right: 4),
                                   child: Row(
                                     children: [
-                                      Icon(Icons.access_time, size: 16, color: theme.onSurfaceVariant),
+                                      Icon(MdiIcons.clockOutline, size: 16, color: theme.onSurfaceVariant),
                                       const SizedBox(width: 6),
                                       Text(
                                         formatTime12h(slot.time, isArabic: state.isArabic),
@@ -552,7 +553,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                               color: theme.surfaceVariant,
                                               borderRadius: BorderRadius.circular(8),
                                             ),
-                                            child: Icon(Icons.medication_rounded, size: 20, color: accent),
+                                            child: Icon(MdiIcons.pill, size: 20, color: accent),
                                           ),
                                         const SizedBox(width: 10),
                                         Expanded(
@@ -589,7 +590,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                           child: Row(
                                             mainAxisSize: MainAxisSize.min,
                                             children: [
-                                              Icon(Icons.access_time, size: 15, color: theme.onPrimaryContainer),
+                                              Icon(MdiIcons.clockOutline, size: 15, color: theme.onPrimaryContainer),
                                               const SizedBox(width: 5),
                                               Text(
                                                 formatTime12h(slot.time, isArabic: state.isArabic),
@@ -621,14 +622,14 @@ class _HomeScreenState extends State<HomeScreen> {
                                           _pill(
                                             bg: theme.surfaceVariant,
                                             fg: theme.onSurfaceVariant,
-                                            icon: Icons.repeat_rounded,
+                                            icon: MdiIcons.repeat,
                                             label: '${slot.doseCount}×',
                                           ),
                                         if (relLabel.isNotEmpty)
                                           _pill(
                                             bg: theme.surfaceVariant,
                                             fg: theme.onSurfaceVariant,
-                                            icon: Icons.restaurant_rounded,
+                                            icon: MdiIcons.food,
                                             label: relLabel,
                                           ),
                                         if (profile != null && !profile.isDefault)
@@ -669,7 +670,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                                 child: Row(
                                                   mainAxisAlignment: MainAxisAlignment.center,
                                                   children: [
-                                                    Icon(Icons.edit_outlined, size: 16, color: theme.primary),
+                                                    Icon(MdiIcons.pencilOutline, size: 16, color: theme.primary),
                                                     const SizedBox(width: 6),
                                                     Text(
                                                       'تعديل',
@@ -720,7 +721,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                                 child: Row(
                                                   mainAxisAlignment: MainAxisAlignment.center,
                                                   children: [
-                                                    Icon(Icons.delete_outline, size: 16, color: theme.onErrorContainer),
+                                                    Icon(MdiIcons.trashCanOutline, size: 16, color: theme.onErrorContainer),
                                                     const SizedBox(width: 6),
                                                     Text(
                                                       'حذف',
@@ -768,7 +769,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: SizedBox(
                     width: 56,
                     height: 56,
-                    child: Icon(Icons.add_rounded, size: 28, color: theme.onPrimary),
+                    child: Icon(MdiIcons.plus, size: 28, color: theme.onPrimary),
                   ),
                 ),
               ),
@@ -835,24 +836,24 @@ class _AppGuideDialog extends StatefulWidget {
 class _AppGuideDialogState extends State<_AppGuideDialog> {
   int _idx = 0;
 
-  static const _steps = [
+  static final _steps = [
     (
-      icon: Icons.medication_rounded,
+      icon: MdiIcons.pill,
       title: 'أدوية اليوم والمنبه الذكي',
       body: 'اضغط (+) لإضافة أي دواء بمواعيده وعلاقته بالطعام (قبل أو بعد الأكل).',
     ),
     (
-      icon: Icons.smart_toy_outlined,
+      icon: MdiIcons.robotHappyOutline,
       title: 'المساعد الذكي نبض AI',
       body: 'يكتبلك الرد فوراً كلمة بكلمة، يقرأ صور الروشتات والتحاليل، ويعدّل أو يحذف بياناتك بعد تأكيدك — ولا يغني عن زيارة الطبيب.',
     ),
     (
-      icon: Icons.monitor_heart_outlined,
+      icon: MdiIcons.heartPulse,
       title: 'القياسات الحيوية وتايمر الراحة',
       body: 'سجّل الضغط والسكر والحرارة والأكسجين مع تايمر راحة 5 دقائق قبل قياس الضغط.',
     ),
     (
-      icon: Icons.folder_shared_outlined,
+      icon: MdiIcons.doctor,
       title: 'أرشيف الفحوصات وملف الطبيب',
       body: 'احفظ تحاليلك وملاحظات الطبيب وشارك تقريراً طبياً مرتباً بضغطة واحدة.',
     ),

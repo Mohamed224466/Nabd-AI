@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import '../../core/app_icons.dart';
 import '../../../domain/models/app_models.dart';
 import '../../core/app_state.dart';
 
@@ -267,7 +268,7 @@ class _ArchiveScreenState extends State<ArchiveScreen> {
                 padding: const EdgeInsets.all(28),
                 child: Column(
                   children: [
-                    Icon(Icons.folder_copy_outlined, size: 42, color: cs.primary),
+                    Icon(MdiIcons.fileDocumentOutline, size: 42, color: cs.primary),
                     const SizedBox(height: 10),
                     const Text('لا توجد فحوصات مضافة بعد', style: TextStyle(fontWeight: FontWeight.w700)),
                   ],
@@ -287,7 +288,7 @@ class _ArchiveScreenState extends State<ArchiveScreen> {
                         children: [
                           CircleAvatar(
                             backgroundColor: cs.primaryContainer,
-                            child: Icon(Icons.description_outlined, color: cs.primary),
+                            child: Icon(MdiIcons.fileDocumentOutline, color: cs.primary),
                           ),
                           const SizedBox(width: 12),
                           Expanded(
