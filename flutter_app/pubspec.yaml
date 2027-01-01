@@ -1,0 +1,40 @@
+name: nabd_ai
+description: "نبض AI (Nabd AI) - Offline-first medication reminder, full-screen alarm & streaming AI health assistant. Developed by Mohamed Ibrahim (Hook & Code)."
+publish_to: 'none'
+version: 2.0.0+2
+
+environment:
+  sdk: ^3.10.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  shared_preferences: ^2.5.3
+  http: ^1.4.0
+  audioplayers: ^6.4.0
+  image_picker: ^1.1.2
+  url_launcher: ^6.3.1
+  share_plus: ^10.1.4
+  intl: ^0.20.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/icon.png
+    - assets/sky/morning.jpg
+    - assets/sky/afternoon.jpg
+    - assets/sky/sunset.jpg
+    - assets/sky/night.jpg
+    - assets/sounds/calm_chime.wav
+    - assets/sounds/classic_digital.wav
+    - assets/sounds/gentle_alert.wav
+    - assets/sounds/radar_pulse.wav
+    - assets/sounds/soft_bells.wav
