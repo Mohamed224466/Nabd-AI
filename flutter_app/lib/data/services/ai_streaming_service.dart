@@ -140,6 +140,8 @@ $stateJson
     required List<String> memory,
     List<String> base64Images = const [],
     String imageMime = 'image/jpeg',
+    String? base64Audio,
+    String audioMime = 'audio/mp4',
     required void Function(String partialVisibleText) onToken,
   }) async {
     if (apiKey.trim().isEmpty) {
@@ -181,10 +183,17 @@ $stateJson
         });
       }
     }
+    if (base64Audio != null && base64Audio.isNotEmpty) {
+      userParts.add({
+        'inlineData': {'mimeType': audioMime, 'data': base64Audio}
+      });
+    }
     userParts.add({
-      'text': userText.trim().isEmpty
-          ? 'اقرأ هذه الصورة الطبية واشرح أهم ما فيها وسجل المطلوب.'
-          : userText.trim(),
+      'text': userText.trim().isNotEmpty
+          ? userText.trim()
+          : (base64Audio != null && base64Audio.isNotEmpty
+              ? 'استمع للرسالة الصوتية من المستخدم وافهمها جيداً، ثم رد عليه مباشرة ونفّذ أي أمر طلبه في التطبيق.'
+              : 'اقرأ هذه الصورة الطبية واشرح أهم ما فيها وسجل المطلوب.'),
     });
     contents.add({'role': 'user', 'parts': userParts});
 

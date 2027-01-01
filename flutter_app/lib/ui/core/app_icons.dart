@@ -31,4 +31,12 @@ class MdiIcons {
   static const IconData lungs = IconData(0xF1084, fontFamily: _family);
   static const IconData scaleBathroom = IconData(0xF0473, fontFamily: _family);
   static const IconData lockOutline = IconData(0xF0341, fontFamily: _family);
+  static const IconData microphone = IconData(0xF036C, fontFamily: _family);
+  static const IconData stop = IconData(0xF04DB, fontFamily: _family);
+  static const IconData recordCircle = IconData(0xF0EC2, fontFamily: _family);
+  static const IconData imagePlus = IconData(0xF087C, fontFamily: _family);
+  static const IconData send = IconData(0xF048A, fontFamily: _family);
+  static const IconData volumeHigh = IconData(0xF057E, fontFamily: _family);
+  static const IconData volumeOff = IconData(0xF0581, fontFamily: _family);
+  static const IconData close = IconData(0xF0156, fontFamily: _family);
 }
