@@ -1,11 +1,6 @@
 name: Build & Publish Nabd AI Flutter APK
 
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'flutter_app/**'
-      - '.github/workflows/build-flutter-apk.yml'
   workflow_dispatch:
 
 permissions:

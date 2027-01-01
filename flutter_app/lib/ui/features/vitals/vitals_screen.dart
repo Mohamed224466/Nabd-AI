@@ -15,7 +15,17 @@ class _VitalsScreenState extends State<VitalsScreen> {
   static const int _restTotal = 300;
   int _restRemaining = _restTotal;
   Timer? _timer;
+  String _selectedProfileId = 'all';
   bool get _running => _timer != null;
+
+  static const _devices = [
+    'جهاز ذراعي إلكتروني',
+    'جهاز معصم',
+    'جهاز زئبقي',
+    'ساعة ذكية',
+    'جهاز سكر منزلي',
+    'ترمومتر رقمي',
+  ];
 
   @override
   void dispose() {
@@ -57,8 +67,38 @@ class _VitalsScreenState extends State<VitalsScreen> {
     return '$m:$s';
   }
 
+  String _classifyLevel(String type, String v1, String v2) {
+    final n1 = double.tryParse(v1);
+    final n2 = double.tryParse(v2);
+    if (n1 == null) return 'normal';
+    switch (type) {
+      case 'bloodPressure':
+        if (n1 >= 160 || (n2 != null && n2 >= 100)) return 'critical';
+        if (n1 >= 135 || (n2 != null && n2 >= 85)) return 'elevated';
+        return 'normal';
+      case 'bloodGlucose':
+        if (n1 >= 250 || n1 < 65) return 'critical';
+        if (n1 >= 140) return 'elevated';
+        return 'normal';
+      case 'temperature':
+        if (n1 >= 39.0) return 'critical';
+        if (n1 >= 37.6) return 'elevated';
+        return 'normal';
+      case 'spo2':
+        if (n1 < 90) return 'critical';
+        if (n1 < 95) return 'elevated';
+        return 'normal';
+      default:
+        return 'normal';
+    }
+  }
+
   Future<void> _openAddDialog() async {
     String selectedType = 'bloodPressure';
+    String selectedDevice = _devices.first;
+    String profileId = _selectedProfileId != 'all'
+        ? _selectedProfileId
+        : (widget.appState.profiles.firstOrNull?.id ?? kDefaultProfileId);
     final v1Ctrl = TextEditingController();
     final v2Ctrl = TextEditingController();
     final notesCtrl = TextEditingController();
@@ -80,7 +120,7 @@ class _VitalsScreenState extends State<VitalsScreen> {
         builder: (ctx, setSheet) {
           final meta = types.firstWhere((e) => e.$1 == selectedType);
           final isBp = selectedType == 'bloodPressure';
-          return Padding(
+          return SingleChildScrollView(
             padding: EdgeInsets.fromLTRB(16, 18, 16, MediaQuery.of(ctx).viewInsets.bottom + 20),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -137,6 +177,39 @@ class _VitalsScreenState extends State<VitalsScreen> {
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                     ),
                   ),
+                const SizedBox(height: 12),
+                const Text('نوع الجهاز', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+                const SizedBox(height: 6),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: _devices
+                      .map(
+                        (d) => ChoiceChip(
+                          label: Text(d, style: const TextStyle(fontSize: 12)),
+                          selected: selectedDevice == d,
+                          onSelected: (_) => setSheet(() => selectedDevice = d),
+                        ),
+                      )
+                      .toList(),
+                ),
+                if (widget.appState.profiles.length > 1) ...[
+                  const SizedBox(height: 10),
+                  const Text('صاحب القياس', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+                  const SizedBox(height: 6),
+                  Wrap(
+                    spacing: 6,
+                    children: widget.appState.profiles
+                        .map(
+                          (p) => ChoiceChip(
+                            label: Text(p.name),
+                            selected: profileId == p.id,
+                            onSelected: (_) => setSheet(() => profileId = p.id),
+                          ),
+                        )
+                        .toList(),
+                  ),
+                ],
                 const SizedBox(height: 10),
                 TextField(
                   controller: notesCtrl,
@@ -148,18 +221,22 @@ class _VitalsScreenState extends State<VitalsScreen> {
                 const SizedBox(height: 14),
                 FilledButton(
                   onPressed: () async {
-                    final valText = isBp
-                        ? '${v1Ctrl.text.trim()} / ${v2Ctrl.text.trim()}'
-                        : v1Ctrl.text.trim();
-                    if (v1Ctrl.text.trim().isEmpty || (isBp && v2Ctrl.text.trim().isEmpty)) return;
+                    final v1 = v1Ctrl.text.trim();
+                    final v2 = v2Ctrl.text.trim();
+                    if (v1.isEmpty || (isBp && v2.isEmpty)) return;
+                    final valText = isBp ? '$v1 / $v2' : v1;
+                    final level = _classifyLevel(selectedType, v1, v2);
                     await widget.appState.addVital(
                       VitalReading(
                         id: 'vital_${DateTime.now().millisecondsSinceEpoch}',
                         type: selectedType,
                         valueText: valText,
                         unit: meta.$3,
+                        device: selectedDevice,
+                        level: level,
                         measuredAt: todayIsoKey(),
                         notes: notesCtrl.text.trim(),
+                        profileId: profileId,
                       ),
                     );
                     if (ctx.mounted) Navigator.pop(ctx);
@@ -195,10 +272,19 @@ class _VitalsScreenState extends State<VitalsScreen> {
         _ => 'الوزن',
       };
 
+  (String, Color) _levelBadge(String level) => switch (level) {
+        'critical' => ('انتباه', Colors.red.shade700),
+        'elevated' => ('مرتفع', Colors.orange.shade800),
+        _ => ('طبيعي', Colors.green.shade700),
+      };
+
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final list = widget.appState.vitals;
+    final state = widget.appState;
+    final list = _selectedProfileId == 'all'
+        ? state.vitals
+        : state.vitals.where((v) => v.profileId == _selectedProfileId).toList();
 
     return Scaffold(
       appBar: AppBar(
@@ -207,6 +293,26 @@ class _VitalsScreenState extends State<VitalsScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 90),
         children: [
+          if (state.profiles.length > 1) ...[
+            Wrap(
+              spacing: 8,
+              children: [
+                ChoiceChip(
+                  label: const Text('الكل'),
+                  selected: _selectedProfileId == 'all',
+                  onSelected: (_) => setState(() => _selectedProfileId = 'all'),
+                ),
+                ...state.profiles.map(
+                  (p) => ChoiceChip(
+                    label: Text(p.name),
+                    selected: _selectedProfileId == p.id,
+                    onSelected: (_) => setState(() => _selectedProfileId = p.id),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+          ],
           Card(
             child: Padding(
               padding: const EdgeInsets.all(16),
@@ -270,24 +376,50 @@ class _VitalsScreenState extends State<VitalsScreen> {
               ),
             )
           else
-            ...list.map(
-              (v) => Card(
+            ...list.map((v) {
+              final badge = _levelBadge(v.level);
+              return Card(
                 margin: const EdgeInsets.only(bottom: 10),
                 child: ListTile(
                   leading: CircleAvatar(
-                    backgroundColor: cs.primaryContainer,
-                    child: Icon(_iconFor(v.type), color: cs.primary),
+                    backgroundColor: badge.$2.withValues(alpha: 0.14),
+                    child: Icon(_iconFor(v.type), color: badge.$2),
                   ),
-                  title: Text('${_labelFor(v.type)}: ${v.valueText} ${v.unit}',
-                      style: const TextStyle(fontWeight: FontWeight.w700)),
-                  subtitle: Text('${v.measuredAt}${v.notes.isNotEmpty ? ' • ${v.notes}' : ''}'),
+                  title: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          '${_labelFor(v.type)}: ${v.valueText} ${v.unit}',
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: badge.$2.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          badge.$1,
+                          style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: badge.$2),
+                        ),
+                      ),
+                    ],
+                  ),
+                  subtitle: Text(
+                    [
+                      v.measuredAt,
+                      if (v.device.isNotEmpty) v.device,
+                      if (v.notes.isNotEmpty) v.notes,
+                    ].join(' • '),
+                  ),
                   trailing: IconButton(
                     icon: Icon(Icons.delete_outline, color: cs.error),
-                    onPressed: () => widget.appState.removeVital(v.id),
+                    onPressed: () => state.removeVital(v.id),
                   ),
                 ),
-              ),
-            ),
+              );
+            }),
         ],
       ),
     );

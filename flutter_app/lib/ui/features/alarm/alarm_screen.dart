@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import '../../../data/services/alarm_service.dart';
@@ -61,6 +62,7 @@ class _AlarmScreenState extends State<AlarmScreen> with SingleTickerProviderStat
   }
 
   Future<void> _startRinging() async {
+    if (!widget.appState.soundEnabled) return;
     try {
       await _player.setReleaseMode(ReleaseMode.loop);
       await _player.play(AssetSource('sounds/${widget.appState.alarmSound}.wav'));
@@ -180,17 +182,27 @@ class _AlarmScreenState extends State<AlarmScreen> with SingleTickerProviderStat
                     const SizedBox(height: 24),
                     ScaleTransition(
                       scale: _phase == 'alert' ? _pulseCtrl : const AlwaysStoppedAnimation(1.0),
-                      child: CircleAvatar(
-                        radius: 48,
-                        backgroundColor: _phase == 'alert'
-                            ? Colors.white.withValues(alpha: 0.22)
-                            : cs.primaryContainer,
-                        child: Icon(
-                          _phase == 'alert' ? Icons.alarm_on : Icons.hourglass_top,
-                          size: 48,
-                          color: _phase == 'alert' ? Colors.white : cs.primary,
-                        ),
-                      ),
+                      child: (widget.medication?.imageBase64 != null && widget.medication!.imageBase64!.isNotEmpty)
+                          ? ClipRRect(
+                              borderRadius: BorderRadius.circular(24),
+                              child: Image.memory(
+                                base64Decode(widget.medication!.imageBase64!),
+                                width: 100,
+                                height: 100,
+                                fit: BoxFit.cover,
+                              ),
+                            )
+                          : CircleAvatar(
+                              radius: 48,
+                              backgroundColor: _phase == 'alert'
+                                  ? Colors.white.withValues(alpha: 0.22)
+                                  : cs.primaryContainer,
+                              child: Icon(
+                                _phase == 'alert' ? Icons.alarm_on : Icons.hourglass_top,
+                                size: 48,
+                                color: _phase == 'alert' ? Colors.white : cs.primary,
+                              ),
+                            ),
                     ),
                     const SizedBox(height: 20),
                     Text(
@@ -265,6 +277,28 @@ class _AlarmScreenState extends State<AlarmScreen> with SingleTickerProviderStat
                         label: const Text('تم أخذ الدواء',
                             style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
                       ),
+                    if (widget.medication?.foodRelation == 'after_meal') ...[
+                      const SizedBox(height: 10),
+                      FilledButton.tonalIcon(
+                        onPressed: () async {
+                          _countdownTimer?.cancel();
+                          await _stopRinging();
+                          final med = widget.medication!;
+                          await AlarmService.instance.scheduleSnooze(
+                            med: med,
+                            doseTime: widget.doseTime ?? med.doseTimes.first,
+                            minutes: med.mealExtendMins,
+                            soundId: widget.appState.alarmSound,
+                          );
+                          if (context.mounted) Navigator.pop(context);
+                        },
+                        icon: const Icon(Icons.restaurant_outlined),
+                        label: Text(
+                          'لسه باكل (+${widget.medication!.mealExtendMins} دقيقة)',
+                          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: 12),
                     OutlinedButton.icon(
                       onPressed: _openSnoozeSheet,

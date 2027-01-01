@@ -15,6 +15,11 @@ class AppState extends ChangeNotifier {
   String themeKey = 'medical';
   String localeCode = 'ar';
   String alarmSound = 'calm_chime';
+  bool soundEnabled = true;
+  bool vibrationEnabled = true;
+  int defaultMealDuration = 20;
+  int defaultWaitBeforeMeal = 30;
+  int defaultWaitAfterMeal = 15;
   String geminiApiKey = '';
   String aiDialect = 'egyptian';
 
@@ -34,6 +39,11 @@ class AppState extends ChangeNotifier {
     themeKey = await storage.getThemeKey();
     localeCode = await storage.getLocaleCode();
     alarmSound = await storage.getAlarmSound();
+    soundEnabled = await storage.getSoundEnabled();
+    vibrationEnabled = await storage.getVibrationEnabled();
+    defaultMealDuration = await storage.getDefaultMealDuration();
+    defaultWaitBeforeMeal = await storage.getDefaultWaitBeforeMeal();
+    defaultWaitAfterMeal = await storage.getDefaultWaitAfterMeal();
     geminiApiKey = await storage.getGeminiApiKey();
     aiDialect = await storage.getAiDialect();
     profiles = await storage.getProfiles();
@@ -77,6 +87,34 @@ class AppState extends ChangeNotifier {
   Future<void> setAlarmSoundPref(String id) async {
     alarmSound = id;
     await storage.setAlarmSound(id);
+    notifyListeners();
+  }
+
+  Future<void> setSoundEnabled(bool enabled) async {
+    soundEnabled = enabled;
+    await storage.setSoundEnabled(enabled);
+    notifyListeners();
+  }
+
+  Future<void> setVibrationEnabled(bool enabled) async {
+    vibrationEnabled = enabled;
+    await storage.setVibrationEnabled(enabled);
+    notifyListeners();
+  }
+
+  Future<void> setMealDefaults({int? mealDuration, int? waitBefore, int? waitAfter}) async {
+    if (mealDuration != null) {
+      defaultMealDuration = mealDuration.clamp(5, 90);
+      await storage.setDefaultMealDuration(defaultMealDuration);
+    }
+    if (waitBefore != null) {
+      defaultWaitBeforeMeal = waitBefore.clamp(5, 120);
+      await storage.setDefaultWaitBeforeMeal(defaultWaitBeforeMeal);
+    }
+    if (waitAfter != null) {
+      defaultWaitAfterMeal = waitAfter.clamp(5, 120);
+      await storage.setDefaultWaitAfterMeal(defaultWaitAfterMeal);
+    }
     notifyListeners();
   }
 

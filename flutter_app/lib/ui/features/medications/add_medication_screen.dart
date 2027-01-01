@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import '../../../domain/models/app_models.dart';
 import '../../core/app_state.dart';
 
@@ -15,10 +17,17 @@ class AddMedicationScreen extends StatefulWidget {
 class _AddMedicationScreenState extends State<AddMedicationScreen> {
   final _nameCtrl = TextEditingController();
   final _dosageCtrl = TextEditingController();
+  final _picker = ImagePicker();
+
   String _form = 'أقراص';
   String _foodRelation = 'none';
   String _profileId = kDefaultProfileId;
   List<String> _doseTimes = ['08:00'];
+  String? _imageBase64;
+  late int _waitBeforeMealMins;
+  late int _mealDurationMins;
+  late int _mealExtendMins;
+  late int _postMealWaitMins;
   bool _nameError = false;
 
   static const _forms = ['أقراص', 'كبسولات', 'شراب', 'حقن', 'نقط', 'بخاخ', 'مرهم', 'أخرى'];
@@ -27,6 +36,12 @@ class _AddMedicationScreenState extends State<AddMedicationScreen> {
     ('after_meal', 'بعد الأكل'),
     ('with_meal', 'وسط الأكل'),
     ('none', 'غير مرتبط بطعام'),
+  ];
+  static const _freqPresets = [
+    ('مرة يومياً', ['08:00']),
+    ('مرتين يومياً', ['08:00', '20:00']),
+    ('3 مرات يومياً', ['08:00', '14:00', '20:00']),
+    ('4 مرات يومياً', ['08:00', '12:00', '16:00', '20:00']),
   ];
 
   @override
@@ -40,8 +55,19 @@ class _AddMedicationScreenState extends State<AddMedicationScreen> {
       _foodRelation = e.foodRelation;
       _profileId = e.profileId;
       _doseTimes = List<String>.from(e.doseTimes);
-    } else if (widget.appState.profiles.isNotEmpty) {
-      _profileId = widget.appState.profiles.first.id;
+      _imageBase64 = e.imageBase64;
+      _waitBeforeMealMins = e.waitBeforeMealMins;
+      _mealDurationMins = e.mealDurationMins;
+      _mealExtendMins = e.mealExtendMins;
+      _postMealWaitMins = e.postMealWaitMins;
+    } else {
+      _waitBeforeMealMins = widget.appState.defaultWaitBeforeMeal;
+      _mealDurationMins = widget.appState.defaultMealDuration;
+      _mealExtendMins = 10;
+      _postMealWaitMins = widget.appState.defaultWaitAfterMeal;
+      if (widget.appState.profiles.isNotEmpty) {
+        _profileId = widget.appState.profiles.first.id;
+      }
     }
   }
 
@@ -50,6 +76,15 @@ class _AddMedicationScreenState extends State<AddMedicationScreen> {
     _nameCtrl.dispose();
     _dosageCtrl.dispose();
     super.dispose();
+  }
+
+  Future<void> _pickPhoto(ImageSource source) async {
+    try {
+      final picked = await _picker.pickImage(source: source, imageQuality: 65, maxWidth: 640);
+      if (picked == null) return;
+      final bytes = await picked.readAsBytes();
+      setState(() => _imageBase64 = base64Encode(bytes));
+    } catch (_) {}
   }
 
   Future<void> _pickTime(int index) async {
@@ -77,12 +112,47 @@ class _AddMedicationScreenState extends State<AddMedicationScreen> {
       form: _form,
       doseTimes: _doseTimes.toSet().toList()..sort(),
       foodRelation: _foodRelation,
+      waitBeforeMealMins: _waitBeforeMealMins,
+      mealDurationMins: _mealDurationMins,
+      mealExtendMins: _mealExtendMins,
+      postMealWaitMins: _postMealWaitMins,
+      imageBase64: _imageBase64,
       profileId: _profileId,
       doseStatuses: widget.editing?.doseStatuses ?? const {},
       statusDate: widget.editing?.statusDate ?? '',
     );
     await widget.appState.upsertMedication(med);
     if (mounted) Navigator.pop(context);
+  }
+
+  Widget _stepperRow(String label, int value, void Function(int) onChanged, {int min = 5, int max = 120, int step = 5}) {
+    final cs = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        children: [
+          Expanded(child: Text(label, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600))),
+          IconButton.outlined(
+            visualDensity: VisualDensity.compact,
+            onPressed: value > min ? () => onChanged(value - step) : null,
+            icon: const Icon(Icons.remove, size: 18),
+          ),
+          SizedBox(
+            width: 56,
+            child: Text(
+              '$value د',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontWeight: FontWeight.w800, color: cs.primary),
+            ),
+          ),
+          IconButton.outlined(
+            visualDensity: VisualDensity.compact,
+            onPressed: value < max ? () => onChanged(value + step) : null,
+            icon: const Icon(Icons.add, size: 18),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -93,10 +163,69 @@ class _AddMedicationScreenState extends State<AddMedicationScreen> {
         title: Text(widget.editing != null ? 'تعديل الدواء' : 'إضافة دواء'),
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 10, 16, 32),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            // Medication Photo Card
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Row(
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(14),
+                      child: _imageBase64 != null
+                          ? Image.memory(
+                              base64Decode(_imageBase64!),
+                              width: 66,
+                              height: 66,
+                              fit: BoxFit.cover,
+                            )
+                          : Container(
+                              width: 66,
+                              height: 66,
+                              color: cs.primaryContainer,
+                              child: Icon(Icons.medication_outlined, color: cs.primary, size: 32),
+                            ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text('صورة علبة الدواء (اختياري)', style: TextStyle(fontWeight: FontWeight.w700)),
+                          const SizedBox(height: 6),
+                          Wrap(
+                            spacing: 6,
+                            children: [
+                              OutlinedButton.icon(
+                                onPressed: () => _pickPhoto(ImageSource.gallery),
+                                icon: const Icon(Icons.photo_library_outlined, size: 16),
+                                label: const Text('المعرض', style: TextStyle(fontSize: 12)),
+                              ),
+                              OutlinedButton.icon(
+                                onPressed: () => _pickPhoto(ImageSource.camera),
+                                icon: const Icon(Icons.camera_alt_outlined, size: 16),
+                                label: const Text('كاميرا', style: TextStyle(fontSize: 12)),
+                              ),
+                              if (_imageBase64 != null)
+                                IconButton(
+                                  tooltip: 'حذف الصورة',
+                                  onPressed: () => setState(() => _imageBase64 = null),
+                                  icon: Icon(Icons.delete_outline, color: cs.error, size: 20),
+                                ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 14),
+
             TextField(
               controller: _nameCtrl,
               onChanged: (_) {
@@ -139,10 +268,28 @@ class _AddMedicationScreenState extends State<AddMedicationScreen> {
                   .toList(),
             ),
             const SizedBox(height: 16),
+
+            // Quick frequency presets
+            const Text('تكرار الجرعات يومياً', style: TextStyle(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              children: _freqPresets
+                  .map(
+                    (p) => ChoiceChip(
+                      label: Text(p.$1),
+                      selected: _doseTimes.length == p.$2.length,
+                      onSelected: (_) => setState(() => _doseTimes = List<String>.from(p.$2)),
+                    ),
+                  )
+                  .toList(),
+            ),
+            const SizedBox(height: 10),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text('مواعيد الجرعات اليومية', style: TextStyle(fontWeight: FontWeight.w700)),
+                const Text('مواعيد الجرعات', style: TextStyle(fontWeight: FontWeight.w700)),
                 TextButton.icon(
                   onPressed: _doseTimes.length >= 6
                       ? null
@@ -173,6 +320,7 @@ class _AddMedicationScreenState extends State<AddMedicationScreen> {
                 ),
               );
             }),
+
             const SizedBox(height: 14),
             const Text('العلاقة بالطعام', style: TextStyle(fontWeight: FontWeight.w700)),
             const SizedBox(height: 8),
@@ -189,6 +337,51 @@ class _AddMedicationScreenState extends State<AddMedicationScreen> {
                   )
                   .toList(),
             ),
+
+            if (_foodRelation == 'before_meal') ...[
+              const SizedBox(height: 10),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                  child: _stepperRow(
+                    'الانتظار قبل الأكل',
+                    _waitBeforeMealMins,
+                    (v) => setState(() => _waitBeforeMealMins = v),
+                  ),
+                ),
+              ),
+            ],
+            if (_foodRelation == 'after_meal') ...[
+              const SizedBox(height: 10),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                  child: Column(
+                    children: [
+                      _stepperRow(
+                        'مدة الوجبة الافتراضية',
+                        _mealDurationMins,
+                        (v) => setState(() => _mealDurationMins = v),
+                      ),
+                      const Divider(height: 8),
+                      _stepperRow(
+                        'تمديد "لسه باكل"',
+                        _mealExtendMins,
+                        (v) => setState(() => _mealExtendMins = v),
+                        max: 60,
+                      ),
+                      const Divider(height: 8),
+                      _stepperRow(
+                        'الانتظار بعد الأكل',
+                        _postMealWaitMins,
+                        (v) => setState(() => _postMealWaitMins = v),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+
             if (widget.appState.profiles.length > 1) ...[
               const SizedBox(height: 16),
               const Text('صاحب الدواء', style: TextStyle(fontWeight: FontWeight.w700)),
@@ -213,9 +406,6 @@ class _AddMedicationScreenState extends State<AddMedicationScreen> {
               label: const Padding(
                 padding: EdgeInsets.symmetric(vertical: 14),
                 child: Text('حفظ الدواء', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-              ),
-              style: FilledButton.styleFrom(
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
               ),
             ),
           ],

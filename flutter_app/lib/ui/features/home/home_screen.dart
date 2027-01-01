@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../../domain/models/app_models.dart';
+import '../../core/app_l10n.dart';
 import '../../core/app_state.dart';
 import '../../core/sky_hero_backdrop.dart';
 import '../assistant/assistant_screen.dart';
@@ -102,15 +104,15 @@ class _HomeScreenState extends State<HomeScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            'أدوية اليوم',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context)
-                                .textTheme
-                                .headlineSmall
-                                ?.copyWith(fontWeight: FontWeight.w800),
-                          ),
+                        Text(
+                          tr(state.localeCode, 'tab.today'),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context)
+                              .textTheme
+                              .headlineSmall
+                              ?.copyWith(fontWeight: FontWeight.w800),
+                        ),
                           Text(
                             dateStr,
                             maxLines: 1,
@@ -127,25 +129,45 @@ class _HomeScreenState extends State<HomeScreen> {
                         MaterialPageRoute(builder: (_) => AssistantScreen(appState: state)),
                       ),
                       icon: const Icon(Icons.smart_toy_outlined, size: 18),
-                      label: const Text('المساعد الذكي', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
+                      label: Text(
+                        tr(state.localeCode, 'home.aiBtn'),
+                        style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
+                      ),
                       style: FilledButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                         shape: const StadiumBorder(),
                       ),
                     ),
                     const SizedBox(width: 6),
-                    IconButton.outlined(
-                      tooltip: 'دليل استخدام التطبيق',
-                      onPressed: () => _showGuideDialog(context),
-                      icon: Icon(Icons.help_outline, color: cs.primary),
-                    ),
-                    IconButton.outlined(
-                      tooltip: 'الإعدادات',
-                      onPressed: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (_) => SettingsScreen(appState: state)),
+                    Container(
+                      decoration: BoxDecoration(
+                        color: cs.surface,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: cs.outlineVariant),
+                        boxShadow: const [BoxShadow(color: Color(0x0D0F172A), blurRadius: 8, offset: Offset(0, 2))],
                       ),
-                      icon: Icon(Icons.settings_outlined, color: cs.primary),
+                      child: IconButton(
+                        tooltip: 'دليل استخدام التطبيق',
+                        onPressed: () => _showGuideDialog(context),
+                        icon: Icon(Icons.help_outline, color: cs.primary, size: 20),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Container(
+                      decoration: BoxDecoration(
+                        color: cs.surface,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: cs.outlineVariant),
+                        boxShadow: const [BoxShadow(color: Color(0x0D0F172A), blurRadius: 8, offset: Offset(0, 2))],
+                      ),
+                      child: IconButton(
+                        tooltip: 'الإعدادات',
+                        onPressed: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (_) => SettingsScreen(appState: state)),
+                        ),
+                        icon: Icon(Icons.settings_outlined, color: cs.primary, size: 20),
+                      ),
                     ),
                   ],
                 ),
@@ -337,15 +359,26 @@ class _HomeScreenState extends State<HomeScreen> {
                           children: [
                             Row(
                               children: [
-                                CircleAvatar(
-                                  backgroundColor: isTaken
-                                      ? Colors.green.withValues(alpha: 0.15)
-                                      : cs.primaryContainer,
-                                  child: Icon(
-                                    isTaken ? Icons.check_circle : Icons.medication,
-                                    color: isTaken ? Colors.green : cs.primary,
+                                if (slot.med.imageBase64 != null && slot.med.imageBase64!.isNotEmpty)
+                                  ClipRRect(
+                                    borderRadius: BorderRadius.circular(12),
+                                    child: Image.memory(
+                                      base64Decode(slot.med.imageBase64!),
+                                      width: 44,
+                                      height: 44,
+                                      fit: BoxFit.cover,
+                                    ),
+                                  )
+                                else
+                                  CircleAvatar(
+                                    backgroundColor: isTaken
+                                        ? Colors.green.withValues(alpha: 0.15)
+                                        : cs.primaryContainer,
+                                    child: Icon(
+                                      isTaken ? Icons.check_circle : Icons.medication,
+                                      color: isTaken ? Colors.green : cs.primary,
+                                    ),
                                   ),
-                                ),
                                 const SizedBox(width: 12),
                                 Expanded(
                                   child: Column(

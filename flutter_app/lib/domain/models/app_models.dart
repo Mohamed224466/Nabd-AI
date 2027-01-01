@@ -45,7 +45,10 @@ class Medication {
   final List<String> doseTimes; // ["08:00", "20:00"]
   final String foodRelation; // before_meal | after_meal | with_meal | none
   final int waitBeforeMealMins;
+  final int mealDurationMins;
+  final int mealExtendMins;
   final int postMealWaitMins;
+  final String? imageBase64;
   final String profileId;
   final Map<String, String> doseStatuses; // {"08:00": "taken" | "pending" | "snoozed"}
   final String statusDate; // YYYY-MM-DD
@@ -58,7 +61,10 @@ class Medication {
     this.doseTimes = const ['08:00'],
     this.foodRelation = 'none',
     this.waitBeforeMealMins = 30,
+    this.mealDurationMins = 20,
+    this.mealExtendMins = 10,
     this.postMealWaitMins = 15,
+    this.imageBase64,
     this.profileId = kDefaultProfileId,
     this.doseStatuses = const {},
     this.statusDate = '',
@@ -76,7 +82,11 @@ class Medication {
     List<String>? doseTimes,
     String? foodRelation,
     int? waitBeforeMealMins,
+    int? mealDurationMins,
+    int? mealExtendMins,
     int? postMealWaitMins,
+    String? imageBase64,
+    bool clearImage = false,
     String? profileId,
     Map<String, String>? doseStatuses,
     String? statusDate,
@@ -89,7 +99,10 @@ class Medication {
         doseTimes: doseTimes ?? this.doseTimes,
         foodRelation: foodRelation ?? this.foodRelation,
         waitBeforeMealMins: waitBeforeMealMins ?? this.waitBeforeMealMins,
+        mealDurationMins: mealDurationMins ?? this.mealDurationMins,
+        mealExtendMins: mealExtendMins ?? this.mealExtendMins,
         postMealWaitMins: postMealWaitMins ?? this.postMealWaitMins,
+        imageBase64: clearImage ? null : (imageBase64 ?? this.imageBase64),
         profileId: profileId ?? this.profileId,
         doseStatuses: doseStatuses ?? this.doseStatuses,
         statusDate: statusDate ?? this.statusDate,
@@ -103,7 +116,10 @@ class Medication {
         'doseTimes': doseTimes,
         'foodRelation': foodRelation,
         'waitBeforeMealMins': waitBeforeMealMins,
+        'mealDurationMins': mealDurationMins,
+        'mealExtendMins': mealExtendMins,
         'postMealWaitMins': postMealWaitMins,
+        'imageBase64': imageBase64,
         'profileId': profileId,
         'doseStatuses': doseStatuses,
         'statusDate': statusDate,
@@ -127,7 +143,10 @@ class Medication {
       doseTimes: times,
       foodRelation: (j['foodRelation'] ?? 'none').toString(),
       waitBeforeMealMins: (j['waitBeforeMealMins'] as num?)?.toInt() ?? 30,
+      mealDurationMins: (j['mealDurationMins'] as num?)?.toInt() ?? 20,
+      mealExtendMins: (j['mealExtendMins'] as num?)?.toInt() ?? 10,
       postMealWaitMins: (j['postMealWaitMins'] as num?)?.toInt() ?? 15,
+      imageBase64: j['imageBase64']?.toString(),
       profileId: (j['profileId'] ?? kDefaultProfileId).toString(),
       doseStatuses: statuses,
       statusDate: (j['statusDate'] ?? '').toString(),
@@ -191,6 +210,7 @@ class LabTest {
   final String result;
   final String notes;
   final String testedAt;
+  final List<String> attachmentsBase64;
   final String profileId;
 
   const LabTest({
@@ -201,6 +221,7 @@ class LabTest {
     this.result = '',
     this.notes = '',
     required this.testedAt,
+    this.attachmentsBase64 = const [],
     this.profileId = kDefaultProfileId,
   });
 
@@ -212,6 +233,7 @@ class LabTest {
         'result': result,
         'notes': notes,
         'testedAt': testedAt,
+        'attachmentsBase64': attachmentsBase64,
         'profileId': profileId,
       };
 
@@ -223,6 +245,7 @@ class LabTest {
         result: (j['result'] ?? '').toString(),
         notes: (j['notes'] ?? '').toString(),
         testedAt: (j['testedAt'] ?? '').toString(),
+        attachmentsBase64: (j['attachmentsBase64'] as List?)?.map((e) => e.toString()).toList() ?? const [],
         profileId: (j['profileId'] ?? kDefaultProfileId).toString(),
       );
 }

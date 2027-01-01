@@ -28,7 +28,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
   bool _streaming = false;
   String? _speakingId;
   String? _errorMsg;
-  String? _attachedBase64;
+  final List<String> _attachedImages = [];
 
   static const _dialects = [
     ('egyptian', 'مصري 🇪🇬'),
@@ -77,10 +77,10 @@ class _AssistantScreenState extends State<AssistantScreen> {
 
   Future<void> _pickImage() async {
     try {
-      final picked = await _picker.pickImage(source: ImageSource.gallery, imageQuality: 70);
+      final picked = await _picker.pickImage(source: ImageSource.gallery, imageQuality: 70, maxWidth: 1024);
       if (picked == null) return;
       final bytes = await picked.readAsBytes();
-      setState(() => _attachedBase64 = base64Encode(bytes));
+      setState(() => _attachedImages.add(base64Encode(bytes)));
     } catch (_) {}
   }
 
@@ -102,7 +102,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
 
   Future<void> _send() async {
     final text = _inputCtrl.text.trim();
-    if ((text.isEmpty && _attachedBase64 == null) || _streaming) return;
+    if ((text.isEmpty && _attachedImages.isEmpty) || _streaming) return;
     if (widget.appState.geminiApiKey.isEmpty) {
       setState(() {
         _showKeyPanel = true;
@@ -111,18 +111,20 @@ class _AssistantScreenState extends State<AssistantScreen> {
       return;
     }
 
-    final img = _attachedBase64;
+    final imgs = List<String>.from(_attachedImages);
     _inputCtrl.clear();
     final userMsg = ChatMessage(
       id: 'u_${DateTime.now().millisecondsSinceEpoch}',
       role: 'user',
-      text: text.isNotEmpty ? text : '📷 صورة طبية مرفقة',
+      text: text.isNotEmpty
+          ? text
+          : (imgs.length == 1 ? '📷 صورة طبية مرفقة' : '📷 ${imgs.length} صور طبية مرفقة'),
     );
     final botId = 'a_${DateTime.now().millisecondsSinceEpoch + 1}';
 
     setState(() {
       _errorMsg = null;
-      _attachedBase64 = null;
+      _attachedImages.clear();
       _streaming = true;
       _messages.add(userMsg);
       _messages.add(ChatMessage(id: botId, role: 'assistant', text: ''));
@@ -141,7 +143,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
         labs: widget.appState.labTests,
         notes: widget.appState.doctorNotes,
         memory: widget.appState.aiMemory,
-        base64Image: img,
+        base64Images: imgs,
         onToken: (partial) {
           if (!mounted) return;
           setState(() {
@@ -479,20 +481,40 @@ class _AssistantScreenState extends State<AssistantScreen> {
             ),
           ),
 
-          if (_attachedBase64 != null)
+          if (_attachedImages.isNotEmpty)
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-              color: cs.primaryContainer,
-              child: Row(
-                children: [
-                  const Icon(Icons.image, size: 18),
-                  const SizedBox(width: 8),
-                  const Expanded(child: Text('تم إرفاق صورة روشتة/تحليل — اضغط إرسال', style: TextStyle(fontSize: 12.5))),
-                  IconButton(
-                    icon: const Icon(Icons.close, size: 18),
-                    onPressed: () => setState(() => _attachedBase64 = null),
-                  ),
-                ],
+              height: 76,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              color: cs.primaryContainer.withValues(alpha: 0.6),
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: _attachedImages.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 8),
+                itemBuilder: (_, i) => Stack(
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(10),
+                      child: Image.memory(
+                        base64Decode(_attachedImages[i]),
+                        width: 62,
+                        height: 62,
+                        fit: BoxFit.cover,
+                      ),
+                    ),
+                    Positioned(
+                      top: 2,
+                      right: 2,
+                      child: InkWell(
+                        onTap: () => setState(() => _attachedImages.removeAt(i)),
+                        child: const CircleAvatar(
+                          radius: 10,
+                          backgroundColor: Colors.black54,
+                          child: Icon(Icons.close, size: 13, color: Colors.white),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
 

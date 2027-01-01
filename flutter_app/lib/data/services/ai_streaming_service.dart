@@ -52,9 +52,17 @@ class AiStreamingService {
     final stateJson = jsonEncode({
       'now': DateTime.now().toIso8601String(),
       'profiles': profiles.map((p) => p.toJson()).toList(),
-      'medications': medications.map((m) => m.toJson()).toList(),
+      'medications': medications.map((m) {
+        final j = m.toJson();
+        j.remove('imageBase64');
+        return j;
+      }).toList(),
       'vitals': vitals.take(15).map((v) => v.toJson()).toList(),
-      'labs': labs.take(15).map((l) => l.toJson()).toList(),
+      'labs': labs.take(15).map((l) {
+        final j = l.toJson();
+        j.remove('attachmentsBase64');
+        return j;
+      }).toList(),
       'doctorNotes': notes.take(10).map((n) => n.toJson()).toList(),
       'memory': memory,
     });
@@ -130,7 +138,7 @@ $stateJson
     required List<LabTest> labs,
     required List<DoctorNote> notes,
     required List<String> memory,
-    String? base64Image,
+    List<String> base64Images = const [],
     String imageMime = 'image/jpeg',
     required void Function(String partialVisibleText) onToken,
   }) async {
@@ -166,10 +174,12 @@ $stateJson
     }
 
     final userParts = <Map<String, dynamic>>[];
-    if (base64Image != null && base64Image.isNotEmpty) {
-      userParts.add({
-        'inlineData': {'mimeType': imageMime, 'data': base64Image}
-      });
+    for (final b64 in base64Images) {
+      if (b64.isNotEmpty) {
+        userParts.add({
+          'inlineData': {'mimeType': imageMime, 'data': b64}
+        });
+      }
     }
     userParts.add({
       'text': userText.trim().isEmpty

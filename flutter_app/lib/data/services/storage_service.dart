@@ -8,6 +8,11 @@ class StorageService {
   static const _kThemeKey = 'nabd_theme_key';
   static const _kLocaleCode = 'nabd_locale_code';
   static const _kAlarmSound = 'nabd_alarm_sound';
+  static const _kSoundEnabled = 'nabd_sound_enabled';
+  static const _kVibrationEnabled = 'nabd_vibration_enabled';
+  static const _kDefaultMealDuration = 'nabd_default_meal_duration';
+  static const _kDefaultWaitBeforeMeal = 'nabd_default_wait_before_meal';
+  static const _kDefaultWaitAfterMeal = 'nabd_default_wait_after_meal';
   static const _kProfiles = 'nabd_profiles';
   static const _kMedications = 'nabd_medications';
   static const _kVitals = 'nabd_vitals';
@@ -31,6 +36,21 @@ class StorageService {
 
   Future<String> getAlarmSound() async => (await _prefs).getString(_kAlarmSound) ?? 'calm_chime';
   Future<void> setAlarmSound(String id) async => (await _prefs).setString(_kAlarmSound, id);
+
+  Future<bool> getSoundEnabled() async => (await _prefs).getBool(_kSoundEnabled) ?? true;
+  Future<void> setSoundEnabled(bool v) async => (await _prefs).setBool(_kSoundEnabled, v);
+
+  Future<bool> getVibrationEnabled() async => (await _prefs).getBool(_kVibrationEnabled) ?? true;
+  Future<void> setVibrationEnabled(bool v) async => (await _prefs).setBool(_kVibrationEnabled, v);
+
+  Future<int> getDefaultMealDuration() async => (await _prefs).getInt(_kDefaultMealDuration) ?? 20;
+  Future<void> setDefaultMealDuration(int mins) async => (await _prefs).setInt(_kDefaultMealDuration, mins);
+
+  Future<int> getDefaultWaitBeforeMeal() async => (await _prefs).getInt(_kDefaultWaitBeforeMeal) ?? 30;
+  Future<void> setDefaultWaitBeforeMeal(int mins) async => (await _prefs).setInt(_kDefaultWaitBeforeMeal, mins);
+
+  Future<int> getDefaultWaitAfterMeal() async => (await _prefs).getInt(_kDefaultWaitAfterMeal) ?? 15;
+  Future<void> setDefaultWaitAfterMeal(int mins) async => (await _prefs).setInt(_kDefaultWaitAfterMeal, mins);
 
   Future<String> getGeminiApiKey() async => (await _prefs).getString(_kGeminiKey) ?? '';
   Future<void> setGeminiApiKey(String key) async => (await _prefs).setString(_kGeminiKey, key.trim());
