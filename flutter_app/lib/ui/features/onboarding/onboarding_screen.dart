@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import '../../core/app_panel.dart';
 import '../../core/app_state.dart';
+import '../../core/app_themes.dart';
 
 class OnboardingScreen extends StatefulWidget {
   final AppState appState;
@@ -11,7 +13,9 @@ class OnboardingScreen extends StatefulWidget {
 
 class _OnboardingScreenState extends State<OnboardingScreen> with SingleTickerProviderStateMixin {
   final _nameCtrl = TextEditingController();
+  final _ageCtrl = TextEditingController();
   bool _agreed = false;
+  bool _nameError = false;
   late final AnimationController _pulseCtrl;
 
   @override
@@ -20,7 +24,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with SingleTickerPr
     _pulseCtrl = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1100),
-      lowerBound: 0.94,
+      lowerBound: 0.96,
       upperBound: 1.06,
     )..repeat(reverse: true);
   }
@@ -28,29 +32,55 @@ class _OnboardingScreenState extends State<OnboardingScreen> with SingleTickerPr
   @override
   void dispose() {
     _nameCtrl.dispose();
+    _ageCtrl.dispose();
     _pulseCtrl.dispose();
     super.dispose();
   }
 
+  Future<void> _start() async {
+    final trimmed = _nameCtrl.text.trim();
+    if (trimmed.isEmpty) {
+      setState(() => _nameError = true);
+      return;
+    }
+    await widget.appState.completeOnboarding(
+      trimmed,
+      age: int.tryParse(_ageCtrl.text.trim()),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final theme = widget.appState.currentTheme;
     final canStart = _agreed && _nameCtrl.text.trim().isNotEmpty;
 
     return Scaffold(
+      backgroundColor: theme.background,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const SizedBox(height: 12),
+              const SizedBox(height: 8),
               Center(
-                child: ScaleTransition(
-                  scale: _pulseCtrl,
-                  child: ClipRRect(
+                child: Container(
+                  width: 88,
+                  height: 88,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
                     borderRadius: BorderRadius.circular(24),
-                    child: Image.asset('assets/icon.png', width: 88, height: 88, fit: BoxFit.cover),
+                    border: Border.all(color: theme.border, width: 1),
+                    boxShadow: const [
+                      BoxShadow(color: Color(0x0D0F172A), blurRadius: 4, offset: Offset(0, 1)),
+                    ],
+                  ),
+                  child: ScaleTransition(
+                    scale: _pulseCtrl,
+                    child: Padding(
+                      padding: const EdgeInsets.all(5),
+                      child: Image.asset('assets/icon.png', fit: BoxFit.contain),
+                    ),
                   ),
                 ),
               ),
@@ -58,61 +88,110 @@ class _OnboardingScreenState extends State<OnboardingScreen> with SingleTickerPr
               Text(
                 'مرحباً بك في نبض AI',
                 textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
+                style: TextStyle(fontSize: 28, fontWeight: FontWeight.w700, color: theme.onBackground),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 4),
               Text(
                 'رفيقك الطبي الشخصي بدون إنترنت — مواعيد الأدوية، المساعد الذكي، القياسات الحيوية وملف الطبيب.',
                 textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+                style: TextStyle(fontSize: 14, height: 1.6, color: theme.onSurfaceVariant),
               ),
-              const SizedBox(height: 20),
-              _infoTile(context, Icons.health_and_safety_outlined, 'مسؤولية المستخدم',
-                  'التطبيق أداة مساعدة لتنظيم الأدوية ولا يغني عن زيارة الطبيب المختص.'),
-              _infoTile(context, Icons.lock_outline, 'خصوصية كاملة 100%',
-                  'جميع بياناتك وصورك محفوظة محلياً على جهازك فقط بدون أي تتبع.'),
-              _infoTile(context, Icons.event_available_outlined, 'تنبيهات انتهاء الصلاحية',
-                  'راجع تواريخ صلاحية الأدوية واحفظها في مكان جاف بعيداً عن الأطفال.'),
-              _infoTile(context, Icons.alarm_on_outlined, 'منبه واضح وقوي',
-                  'نغمات واضحة وتنبيهات دقيقة لمواعيد الجرعات قبل أو بعد الأكل.'),
               const SizedBox(height: 16),
-              TextField(
-                controller: _nameCtrl,
-                onChanged: (_) => setState(() {}),
-                decoration: InputDecoration(
-                  labelText: 'اسمك أو اسم المريض *',
-                  hintText: 'مثال: محمد',
-                  filled: true,
-                  fillColor: cs.surface,
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+              _policyCard(theme, Icons.health_and_safety_outlined, 'مسؤوليتك الصحية',
+                  'التطبيق أداة مساعدة لتنظيم الأدوية ولا يغني عن زيارة الطبيب المختص.'),
+              _policyCard(theme, Icons.shield_outlined, 'خصوصية كاملة 100%',
+                  'جميع بياناتك وصورك محفوظة محلياً على جهازك فقط بدون أي تتبع.'),
+              _policyCard(theme, Icons.event_available_outlined, 'تاريخ الصلاحية',
+                  'راجع تواريخ صلاحية الأدوية واحفظها في مكان جاف بعيداً عن الأطفال.'),
+              _policyCard(theme, Icons.vibration_rounded, 'الصوت والاهتزاز',
+                  'نغمات واضحة ومنبه بملء الشاشة لمواعيد الجرعات قبل أو بعد الأكل.'),
+
+              AppPanel(
+                theme: theme,
+                margin: const EdgeInsets.only(bottom: 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      'اسمك أو اسم المريض *',
+                      style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: theme.onSurfaceVariant),
+                    ),
+                    const SizedBox(height: 6),
+                    TextField(
+                      controller: _nameCtrl,
+                      onChanged: (_) => setState(() => _nameError = false),
+                      decoration: InputDecoration(
+                        hintText: 'مثال: محمد',
+                        errorText: _nameError ? 'الاسم مطلوب للمتابعة' : null,
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    Text(
+                      'العمر (اختياري)',
+                      style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: theme.onSurfaceVariant),
+                    ),
+                    const SizedBox(height: 6),
+                    TextField(
+                      controller: _ageCtrl,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(hintText: 'مثال: 35'),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 12),
-              CheckboxListTile(
-                value: _agreed,
-                onChanged: (v) => setState(() => _agreed = v ?? false),
-                controlAffinity: ListTileControlAffinity.leading,
-                contentPadding: EdgeInsets.zero,
-                title: const Text('أوافق على شروط الاستخدام وسياسة الخصوصية', style: TextStyle(fontSize: 13.5)),
+
+              InkWell(
+                borderRadius: BorderRadius.circular(10),
+                onTap: () => setState(() => _agreed = !_agreed),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 24,
+                        height: 24,
+                        decoration: BoxDecoration(
+                          color: _agreed ? theme.primary : Colors.transparent,
+                          borderRadius: BorderRadius.circular(4),
+                          border: Border.all(
+                            color: _agreed ? theme.primary : theme.border,
+                            width: 2,
+                          ),
+                        ),
+                        child: _agreed
+                            ? Icon(Icons.check, size: 17, color: theme.onPrimary)
+                            : null,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          'أوافق على شروط الاستخدام وسياسة الخصوصية',
+                          style: TextStyle(fontSize: 14, color: theme.onBackground),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 10),
               FilledButton.icon(
-                onPressed: canStart ? () => widget.appState.completeOnboarding(_nameCtrl.text) : null,
-                icon: const Icon(Icons.arrow_back),
-                label: const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 14),
-                  child: Text('ابدأ الآن', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-                ),
-                style: FilledButton.styleFrom(
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                ),
+                onPressed: canStart ? _start : null,
+                icon: const Icon(Icons.arrow_back_rounded),
+                label: const Text('ابدأ الآن'),
               ),
               const SizedBox(height: 14),
-              Text(
-                'تطوير: م / محمد إبراهيم — Hook & Code',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.lock_outline, size: 16, color: theme.onSurfaceVariant),
+                  const SizedBox(width: 6),
+                  Text(
+                    'بياناتك محفوظة على جهازك فقط • تطوير: م / محمد إبراهيم — Hook & Code',
+                    style: TextStyle(fontSize: 11.5, color: theme.onSurfaceVariant),
+                  ),
+                ],
               ),
+              const SizedBox(height: 12),
             ],
           ),
         ),
@@ -120,36 +199,34 @@ class _OnboardingScreenState extends State<OnboardingScreen> with SingleTickerPr
     );
   }
 
-  Widget _infoTile(BuildContext context, IconData icon, String title, String body) {
-    final cs = Theme.of(context).colorScheme;
-    return Card(
-      margin: const EdgeInsets.only(bottom: 10),
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Row(
-          children: [
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                color: cs.primaryContainer,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Icon(icon, color: cs.primary),
+  Widget _policyCard(AppThemeSpec theme, IconData icon, String title, String body) {
+    return AppPanel(
+      theme: theme,
+      margin: const EdgeInsets.only(bottom: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: theme.primaryContainer,
+              borderRadius: BorderRadius.circular(12),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
-                  const SizedBox(height: 2),
-                  Text(body, style: TextStyle(fontSize: 12.5, color: cs.onSurfaceVariant)),
-                ],
-              ),
+            child: Icon(icon, size: 22, color: theme.primary),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: theme.onBackground)),
+                const SizedBox(height: 3),
+                Text(body, style: TextStyle(fontSize: 12.5, height: 1.55, color: theme.onSurfaceVariant)),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

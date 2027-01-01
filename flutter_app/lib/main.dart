@@ -91,6 +91,10 @@ class _MainTabsShellState extends State<MainTabsShell> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = widget.appState.currentTheme;
+    final lang = widget.appState.localeCode;
+    final bottomInset = MediaQuery.of(context).padding.bottom;
+
     final pages = [
       HomeScreen(appState: widget.appState),
       VitalsScreen(appState: widget.appState),
@@ -98,33 +102,76 @@ class _MainTabsShellState extends State<MainTabsShell> {
       DoctorScreen(appState: widget.appState),
     ];
 
+    final tabs = [
+      (icon: Icons.medication_rounded, label: tr(lang, 'tab.today')),
+      (icon: Icons.monitor_heart_rounded, label: tr(lang, 'tab.vitals')),
+      (icon: Icons.description_outlined, label: tr(lang, 'tab.archive')),
+      (icon: Icons.medical_services_outlined, label: tr(lang, 'tab.doctor')),
+    ];
+
     return Scaffold(
       body: IndexedStack(index: _index, children: pages),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: (i) => setState(() => _index = i),
-        destinations: [
-          NavigationDestination(
-            icon: const Icon(Icons.medication_outlined),
-            selectedIcon: const Icon(Icons.medication),
-            label: tr(widget.appState.localeCode, 'tab.today'),
+      bottomNavigationBar: Container(
+        decoration: BoxDecoration(
+          color: theme.surface,
+          border: Border(top: BorderSide(color: theme.border, width: 1)),
+          boxShadow: theme.isDark
+              ? null
+              : const [
+                  BoxShadow(
+                    color: Color(0x0F0F172A),
+                    blurRadius: 10,
+                    offset: Offset(0, -3),
+                  ),
+                ],
+        ),
+        padding: EdgeInsets.only(top: 8, bottom: bottomInset > 0 ? bottomInset : 10),
+        child: SizedBox(
+          height: 54,
+          child: Row(
+            children: List.generate(tabs.length, (i) {
+              final focused = _index == i;
+              final color = focused ? theme.primary : theme.onSurfaceVariant;
+              return Expanded(
+                child: InkWell(
+                  onTap: () => setState(() => _index = i),
+                  splashColor: Colors.transparent,
+                  highlightColor: Colors.transparent,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 180),
+                        width: 54,
+                        height: 30,
+                        decoration: BoxDecoration(
+                          color: focused ? theme.primaryContainer : Colors.transparent,
+                          borderRadius: BorderRadius.circular(15),
+                        ),
+                        child: Icon(
+                          tabs[i].icon,
+                          size: focused ? 22 : 21,
+                          color: color,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        tabs[i].label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: color,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }),
           ),
-          NavigationDestination(
-            icon: const Icon(Icons.monitor_heart_outlined),
-            selectedIcon: const Icon(Icons.monitor_heart),
-            label: tr(widget.appState.localeCode, 'tab.vitals'),
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.folder_copy_outlined),
-            selectedIcon: const Icon(Icons.folder_copy),
-            label: tr(widget.appState.localeCode, 'tab.archive'),
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.medical_information_outlined),
-            selectedIcon: const Icon(Icons.medical_information),
-            label: tr(widget.appState.localeCode, 'tab.doctor'),
-          ),
-        ],
+        ),
       ),
     );
   }

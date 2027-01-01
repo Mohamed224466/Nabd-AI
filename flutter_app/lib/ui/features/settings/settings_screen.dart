@@ -130,7 +130,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         final data = jsonDecode(resp.body) as Map<String, dynamic>;
         final latest = (data['latestVersion'] ?? '2.0.0').toString();
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('أحدث إصدار منشور: v$latest • نسختك الحالية: Flutter v2.0.0')),
+          SnackBar(content: Text('أحدث إصدار منشور: v$latest • نسختك الحالية: v2.0.0')),
         );
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -357,7 +357,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               initiallyExpanded: true,
               children: [
                 ListTile(
-                  title: const Text('نبض AI — إصدار Flutter'),
+                  title: const Text('نبض AI'),
                   subtitle: Text('v2.0.0 • ${tr(state.localeCode, 'about.developer')}'),
                 ),
                 ListTile(

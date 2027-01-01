@@ -57,11 +57,11 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> completeOnboarding(String userName) async {
+  Future<void> completeOnboarding(String userName, {int? age}) async {
     final trimmed = userName.trim();
     if (trimmed.isNotEmpty) {
       profiles = [
-        PatientProfile(id: kDefaultProfileId, name: trimmed, isDefault: true),
+        PatientProfile(id: kDefaultProfileId, name: trimmed, age: age, isDefault: true),
         ...profiles.where((p) => p.id != kDefaultProfileId),
       ];
       await storage.saveProfiles(profiles);
