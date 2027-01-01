@@ -1,6 +1,6 @@
 {
-  "latestVersion": "1.0.4",
+  "latestVersion": "2.0.0",
   "downloadUrl": "https://mohamed224466.github.io/Nabd-AI/",
-  "apkUrl": "https://expo.dev/artifacts/eas/r6sJWfMxbcuU_eWcvoSbKINpge5YOQVdNz6mo3E6cGc.apk",
-  "notes": "الإصدار 1.0.4 (تحديث مهم): إصلاح خطأ إضافة الدواء بالكامل، تسريع ردود الذكاء الاصطناعي 3 أضعاف، تسريع نطق الصوت لأقل من ثانية، تفعيل الأذونات المباشرة من نفس الواجهة، وتحكم كامل للمساعد الذكي في كل بيانات التطبيق."
+  "apkUrl": "https://github.com/Mohamed224466/Nabd-AI/releases/latest/download/Nabd-AI-v2.0.0.apk",
+  "notes": "الإصدار الكبير 2.0.0 (نسخة Flutter الجديدة): أداء أسرع بكتير، ذكاء اصطناعي يكتب الرد فوراً لايف على الشاشة، منبه دواء كامل الشاشة فوق القفل بعداد 120 ثانية، وسماء واقعية متحركة."
 }
