@@ -1,7 +1,10 @@
-name: Build & Publish Nabd AI Flutter APK
+name: Build & Publish Nabd AI Android APK
 
 on:
   workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
 
 permissions:
   contents: write
@@ -31,18 +34,19 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: nabd-ai-flutter-apk
+          name: nabd-ai-android-apk
           path: Nabd-AI-v2.0.0.apk
       - name: Publish Public GitHub Release (Direct Download)
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v2.0.0
-          name: "نبض AI — الإصدار v2.0.0 (Flutter)"
+          name: "نبض AI — الإصدار v2.0.0"
           body: |
-            الإصدار الجديد الكامل من تطبيق **نبض AI** المبني بـ **Flutter**:
-            - ذكاء اصطناعي فائق السرعة بالبث الحي الفوري (True SSE Streaming)
-            - منبه دواء حقيقي كامل الشاشة فوق القفل مع عداد تأكيد 120 ثانية
-            - واجهة بالسماء الواقعية المتحركة والـ 4 ثيمات الطبية
-            - القياسات الحيوية وتايمر الراحة، أرشيف الفحوصات، وملف الطبيب
+            الإصدار الجديد الكامل من تطبيق **نبض AI** (تطوير: م / محمد إبراهيم — Hook & Code):
+            - ذكاء اصطناعي فائق السرعة بالبث الحي الفوري بدون تقييد لطول الشرح
+            - إرسال رسائل صوتية 🎙️ وصور الروشتات والتحاليل للمساعد الذكي مع قراءة صوتية سريعة
+            - منبه دواء حقيقي كامل الشاشة فوق القفل مع عداد تأكيد 120 ثانية وزرار «لسه باكل»
+            - واجهة بالسماء الواقعية المتحركة والـ 6 ثيمات الطبية ودعم 10 لغات
+            - القياسات الحيوية وتايمر الراحة، أرشيف الفحوصات بالصور، وملف الطبيب
           files: Nabd-AI-v2.0.0.apk
           make_latest: true
