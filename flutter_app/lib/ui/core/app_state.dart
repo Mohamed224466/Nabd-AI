@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../data/services/alarm_service.dart';
 import '../../data/services/storage_service.dart';
 import '../../domain/models/app_models.dart';
 import 'app_themes.dart';
@@ -102,12 +103,14 @@ class AppState extends ChangeNotifier {
     }
     medications = next;
     await storage.saveMedications(medications);
+    await AlarmService.instance.scheduleMedicationAlarms(med, soundId: alarmSound);
     notifyListeners();
   }
 
   Future<void> removeMedication(String id) async {
     medications = medications.where((m) => m.id != id).toList();
     await storage.saveMedications(medications);
+    await AlarmService.instance.cancelMedicationAlarms(id);
     notifyListeners();
   }
 

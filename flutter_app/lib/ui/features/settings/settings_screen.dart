@@ -1,6 +1,7 @@
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../../../data/services/alarm_service.dart';
 import '../../core/app_state.dart';
 import '../../core/app_themes.dart';
 
@@ -137,30 +138,53 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           const SizedBox(height: 10),
 
-          // 3. Alarm Tones
+          // 3. Alarm Tones & Test Alarm
           Card(
             child: ExpansionTile(
               leading: Icon(Icons.notifications_active_outlined, color: cs.primary),
-              title: const Text('نغمات المنبه', style: TextStyle(fontWeight: FontWeight.w700)),
-              children: _sounds
-                  .map(
-                    (s) => ListTile(
-                      leading: Radio<String>(
-                        value: s.$1,
-                        groupValue: state.alarmSound,
-                        onChanged: (v) {
-                          if (v != null) state.setAlarmSoundPref(v);
-                        },
-                      ),
-                      title: Text(s.$2),
-                      trailing: IconButton(
-                        icon: Icon(_playingId == s.$1 ? Icons.stop : Icons.play_arrow, color: cs.primary),
-                        onPressed: () => _togglePreview(s.$1, s.$3),
-                      ),
-                      onTap: () => state.setAlarmSoundPref(s.$1),
+              title: const Text('الصوت والمنبه والأذونات', style: TextStyle(fontWeight: FontWeight.w700)),
+              children: [
+                ..._sounds.map(
+                  (s) => ListTile(
+                    leading: Icon(
+                      state.alarmSound == s.$1 ? Icons.radio_button_checked : Icons.radio_button_off,
+                      color: cs.primary,
                     ),
-                  )
-                  .toList(),
+                    title: Text(s.$2),
+                    trailing: IconButton(
+                      icon: Icon(_playingId == s.$1 ? Icons.stop : Icons.play_arrow, color: cs.primary),
+                      onPressed: () => _togglePreview(s.$1, s.$3),
+                    ),
+                    onTap: () => state.setAlarmSoundPref(s.$1),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      FilledButton.icon(
+                        onPressed: () async {
+                          await AlarmService.instance.scheduleTestAlarm(soundId: state.alarmSound);
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('سيعمل المنبه التجريبي خلال 5 ثوانٍ!')),
+                            );
+                          }
+                        },
+                        icon: const Icon(Icons.alarm_on),
+                        label: const Text('تجربة المنبه الكامل الآن'),
+                      ),
+                      const SizedBox(height: 8),
+                      OutlinedButton.icon(
+                        onPressed: () => AlarmService.instance.requestPermissions(),
+                        icon: const Icon(Icons.verified_user_outlined),
+                        label: const Text('تفعيل أذونات المنبه بملء الشاشة'),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
           const SizedBox(height: 10),

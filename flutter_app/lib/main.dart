@@ -1,17 +1,43 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'data/services/alarm_service.dart';
 import 'data/services/storage_service.dart';
 import 'ui/core/app_state.dart';
+import 'ui/features/alarm/alarm_screen.dart';
 import 'ui/features/archive/archive_screen.dart';
 import 'ui/features/doctor/doctor_screen.dart';
 import 'ui/features/home/home_screen.dart';
 import 'ui/features/onboarding/onboarding_screen.dart';
 import 'ui/features/vitals/vitals_screen.dart';
 
+final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final appState = AppState(StorageService());
   await appState.init();
+
+  await AlarmService.instance.initialize(
+    onAlarmTriggered: (payload) {
+      final nav = rootNavigatorKey.currentState;
+      if (nav == null) return;
+      final med = payload.medicationId != null
+          ? appState.medications.where((m) => m.id == payload.medicationId).firstOrNull
+          : null;
+      nav.push(
+        MaterialPageRoute(
+          builder: (_) => AlarmScreen(
+            appState: appState,
+            medication: med,
+            doseTime: payload.doseTime,
+            isTest: payload.isTest,
+            notificationId: payload.notificationId,
+          ),
+        ),
+      );
+    },
+  );
+
   runApp(NabdAiApp(appState: appState));
 }
 
@@ -25,6 +51,7 @@ class NabdAiApp extends StatelessWidget {
       listenable: appState,
       builder: (context, _) {
         return MaterialApp(
+          navigatorKey: rootNavigatorKey,
           title: 'نبض AI',
           debugShowCheckedModeBanner: false,
           locale: Locale(appState.localeCode),
